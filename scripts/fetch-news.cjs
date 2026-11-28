@@ -151,7 +151,7 @@ function isLikelyFrench(text) {
   return frenchCount >= 3 && englishCount <= Math.max(1, frenchCount * 0.35);
 }
 
-async function callMistral(prompt) {
+async function callMistral(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   const key = process.env.MISTRAL_API_KEY;
   if (!key) return null;
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -160,7 +160,7 @@ async function callMistral(prompt) {
       res = await fetch('https://api.mistral.ai/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
-        body: JSON.stringify({ model: 'mistral-small-latest', messages: [{ role: 'system', content: AI_SYSTEM_PROMPT }, { role: 'user', content: prompt }], temperature: 0.8, max_tokens: 1200, response_format: { type: 'json_object' } }),
+        body: JSON.stringify({ model: 'mistral-small-latest', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: prompt }], temperature: 0.8, max_tokens: 1200, response_format: { type: 'json_object' } }),
         signal: AbortSignal.timeout(25000),
       });
     } catch (error) {
@@ -178,7 +178,7 @@ async function callMistral(prompt) {
   return null;
 }
 
-async function callGemini(prompt) {
+async function callGemini(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
   // Modèles actuels de l'API Gemini (generativelanguage v1beta).
@@ -190,20 +190,36 @@ async function callGemini(prompt) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: AI_SYSTEM_PROMPT + '\n\n' + prompt }] }], generationConfig: { temperature: 0.8, maxOutputTokens: 1200 } }),
-        signal: AbortSignal.timeout(25000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: systemPrompt + '\n\n' + prompt }] }],
+          // JSON forcé en sortie + budget de réflexion nul : réponses rapides,
+          // les modèles 2.5 peuvent sinon « penser » plus de 25 s par appel.
+          generationConfig: {
+            temperature: 0.8,
+            maxOutputTokens: 1400,
+            responseMimeType: 'application/json',
+            thinkingConfig: { thinkingBudget: 0 },
+          },
+        }),
+        signal: AbortSignal.timeout(60000),
       });
       if (res.status === 404) {
         console.warn(`   ⚠️ Gemini HTTP 404 (${model}), essai du modèle suivant`);
         continue;
+      }
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        const detail = (await res.text().catch(() => '')).slice(0, 200);
+        console.warn(`   ⛔ Gemini HTTP ${res.status} (${model}) : clé API refusée ou requête invalide. ${detail}`);
+        return null; // clé refusée : inutile d'essayer les autres modèles
       }
       if (!res.ok) {
         console.warn(`   ⚠️ Gemini HTTP ${res.status} (${model})`);
         return null;
       }
       const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (text) { console.log(`   Gemini OK (${model})`); return text; }
+      const text = (data.candidates?.[0]?.content?.parts || []).map(part => part.text).filter(Boolean).join('');
+      if (text) { console.log(`   ✅ Gemini OK (${model})`); return text; }
+      console.warn(`   ⚠️ Gemini réponse vide (${model}) : ${JSON.stringify(data).slice(0, 250)}`);
     } catch (error) {
       console.warn(`   ⚠️ Erreur réseau Gemini (${model}, ${error.name || 'inconnue'})`);
       continue;
@@ -212,16 +228,41 @@ async function callGemini(prompt) {
   return null;
 }
 
+// Tentative de secours : traduction simple (titre + résumé), moins exigeante
+// que la réécriture complète en 4 paragraphes.
+const TRANSLATE_SYSTEM_PROMPT = `Tu es un journaliste gaming pour Insider Gaming Tricks, site français.
+Traduis en français, de façon naturelle et concise.
+Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
+{"title":"titre traduit","summary":"2 phrases en français résumant l'actualité."}
+INTERDIT : anglais (sauf noms propres), invention d'informations.`;
+
 async function rewriteArticleWithAI(article) {
   const prompt = `Réécris cet article en français :
 TITRE : ${article.title || ''}
 DESCRIPTION : ${(article.description || article.body || '').substring(0, 500)}`;
-  const raw = (await callMistral(prompt)) || (await callGemini(prompt));
-  if (!raw) return null;
+  let raw = (await callMistral(prompt)) || (await callGemini(prompt));
+  let mode = 'réécriture';
+
+  if (!raw) {
+    // Dernière chance : traduction simple titre + résumé
+    const simplePrompt = `Traduis en français :
+TITRE : ${article.title || ''}
+DESCRIPTION : ${(article.description || article.body || '').substring(0, 500)}`;
+    raw = (await callMistral(simplePrompt, TRANSLATE_SYSTEM_PROMPT)) || (await callGemini(simplePrompt, TRANSLATE_SYSTEM_PROMPT));
+    mode = 'traduction simple';
+  }
+  if (!raw) {
+    console.warn(`   ⛔ Aucune réponse IA (clé absente, refusée ou erreur réseau) — ${article.title || ''}`.substring(0, 100));
+    return null;
+  }
   const parsed = parseAIJson(raw);
   const rewrittenText = `${parsed?.title || ''} ${parsed?.summary || ''} ${parsed?.content || ''}`;
-  if (!parsed?.title || !parsed?.summary || !parsed?.content || !isLikelyFrench(rewrittenText)) {
-    console.warn(`   ⚠️ Réécriture ignorée: réponse absente ou non française pour "${article.title || ''}"`);
+  if (!parsed?.title || !parsed?.summary) {
+    console.warn(`   ⛔ Réponse IA inexploitable (${mode}) : ${String(raw).slice(0, 150)}`);
+    return null;
+  }
+  if (!isLikelyFrench(rewrittenText)) {
+    console.warn(`   ⛔ Réponse IA non française (${mode}) : ${parsed.title} — ${parsed.summary}`.substring(0, 140));
     return null;
   }
   const cats = Array.isArray(parsed.categories) ? parsed.categories : ['JEUX'];
