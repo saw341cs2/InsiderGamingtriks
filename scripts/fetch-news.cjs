@@ -151,9 +151,12 @@ function isLikelyFrench(text) {
   return frenchCount >= 3 && englishCount <= Math.max(1, frenchCount * 0.35);
 }
 
+const MISTRAL_DISABLED = { reason: null };
+
 async function callMistral(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   const key = process.env.MISTRAL_API_KEY;
   if (!key) return null;
+  if (MISTRAL_DISABLED.reason) return null; // déjà tombé sur une erreur définitive pendant ce run
   for (let attempt = 1; attempt <= 2; attempt++) {
     let res;
     try {
@@ -165,6 +168,11 @@ async function callMistral(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
       });
     } catch (error) {
       console.warn(`   ⚠️ Erreur réseau Mistral (${error.name || 'inconnue'})`);
+      return null;
+    }
+    if (res.status === 402) {
+      MISTRAL_DISABLED.reason = 'crédits épuisés (HTTP 402)';
+      console.warn('   ⛔ Mistral : crédits épuisés (HTTP 402), Mistral est ignoré pour ce run.');
       return null;
     }
     if (res.status === 429) { await new Promise(r => setTimeout(r, attempt * 5000)); continue; }
@@ -181,48 +189,56 @@ async function callMistral(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
 async function callGemini(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   const key = process.env.GEMINI_API_KEY;
   if (!key) return null;
-  // Modèles actuels de l'API Gemini (generativelanguage v1beta).
-  // Les anciens noms (gemini-1.0-pro, gemini-2.0-flash-001) renvoient 404 avec
-  // les clés récentes de Google AI Studio.
-  const models = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.0-flash'];
+  // gemini-flash-latest en premier : c'est le seul nom qui existe encore fin
+  // 2026 (gemini-2.x renvoient 404). Les 503 sont des surcharges temporaires :
+  // on réessaie au lieu d'abandonner.
+  const models = ['gemini-flash-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
   for (const model of models) {
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: systemPrompt + '\n\n' + prompt }] }],
-          // JSON forcé en sortie + budget de réflexion nul : réponses rapides,
-          // les modèles 2.5 peuvent sinon « penser » plus de 25 s par appel.
-          generationConfig: {
-            temperature: 0.8,
-            maxOutputTokens: 1400,
-            responseMimeType: 'application/json',
-            thinkingConfig: { thinkingBudget: 0 },
-          },
-        }),
-        signal: AbortSignal.timeout(60000),
-      });
-      if (res.status === 404) {
-        console.warn(`   ⚠️ Gemini HTTP 404 (${model}), essai du modèle suivant`);
-        continue;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: systemPrompt + '\n\n' + prompt }] }],
+            // JSON forcé en sortie + budget de réflexion nul : réponses rapides.
+            generationConfig: {
+              temperature: 0.8,
+              maxOutputTokens: 1400,
+              responseMimeType: 'application/json',
+              thinkingConfig: { thinkingBudget: 0 },
+            },
+          }),
+          signal: AbortSignal.timeout(60000),
+        });
+        if (res.status === 404) {
+          console.warn(`   ⚠️ Gemini HTTP 404 (${model}), essai du modèle suivant`);
+          break; // modèle inexistant : on passe au suivant
+        }
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          const detail = (await res.text().catch(() => '')).slice(0, 200);
+          console.warn(`   ⛔ Gemini HTTP ${res.status} (${model}) : clé API refusée ou requête invalide. ${detail}`);
+          return null; // clé refusée : inutile d'insister
+        }
+        if (res.status === 429 || res.status === 503) {
+          console.warn(`   ⚠️ Gemini HTTP ${res.status} (${model}), tentative ${attempt}/3, nouvelle tentative dans ${attempt * 5} s`);
+          await new Promise(r => setTimeout(r, attempt * 5000));
+          continue;
+        }
+        if (!res.ok) {
+          console.warn(`   ⚠️ Gemini HTTP ${res.status} (${model})`);
+          return null;
+        }
+        const data = await res.json();
+        const text = (data.candidates?.[0]?.content?.parts || []).map(part => part.text).filter(Boolean).join('');
+        if (text) { console.log(`   ✅ Gemini OK (${model})`); return text; }
+        console.warn(`   ⚠️ Gemini réponse vide (${model}) : ${JSON.stringify(data).slice(0, 250)}`);
+        break;
+      } catch (error) {
+        console.warn(`   ⚠️ Erreur réseau Gemini (${model}, ${error.name || 'inconnue'}), tentative ${attempt}/3`);
+        if (attempt === 3) break;
+        await new Promise(r => setTimeout(r, 5000));
       }
-      if (res.status === 400 || res.status === 401 || res.status === 403) {
-        const detail = (await res.text().catch(() => '')).slice(0, 200);
-        console.warn(`   ⛔ Gemini HTTP ${res.status} (${model}) : clé API refusée ou requête invalide. ${detail}`);
-        return null; // clé refusée : inutile d'essayer les autres modèles
-      }
-      if (!res.ok) {
-        console.warn(`   ⚠️ Gemini HTTP ${res.status} (${model})`);
-        return null;
-      }
-      const data = await res.json();
-      const text = (data.candidates?.[0]?.content?.parts || []).map(part => part.text).filter(Boolean).join('');
-      if (text) { console.log(`   ✅ Gemini OK (${model})`); return text; }
-      console.warn(`   ⚠️ Gemini réponse vide (${model}) : ${JSON.stringify(data).slice(0, 250)}`);
-    } catch (error) {
-      console.warn(`   ⚠️ Erreur réseau Gemini (${model}, ${error.name || 'inconnue'})`);
-      continue;
     }
   }
   return null;
