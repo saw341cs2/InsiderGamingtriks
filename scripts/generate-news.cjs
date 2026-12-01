@@ -343,7 +343,10 @@ function saveNews(data) {
     console.log(`✅ Saved to: ${target}`);
   }
 }
-
+  if (process.env.ALLOW_FAKE_NEWS !== 'true') {
+    console.error('generate-news.cjs : contenu fictif desactive.');
+    process.exit(0);
+  }
 async function main() {
   console.log('📰 Generating daily gaming news...');
   try {
