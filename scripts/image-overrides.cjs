@@ -1,7 +1,7 @@
-// Visuels officiels par jeu (key arts des éditeurs), utilisés en priorité
-// à la place des vignettes des sites d'actualité quand une news parle du jeu.
-// Une entrée = mots-clés de titre (minuscules) + URL d'image officielle stable.
-// Tu peux ajouter/modifier librement des entrées ici.
+// Visuels officiels par jeu (key arts des éditeurs).
+// Ils servent UNIQUEMENT de secours quand l'article n'a pas sa propre image.
+// Une entrée = mot-clé présent dans le titre (en minuscules) + URL d'image officielle.
+// N'ajoute ici que de vraies images officielles du jeu (jamais de photo générique).
 
 const OFFICIAL_IMAGES = [
   {
@@ -36,7 +36,6 @@ const OFFICIAL_IMAGES = [
     title: 'battlefield',
     image: 'https://drop-assets.ea.com/images/2I7VhVjwdzBgmbpeldmM8t/4f2dcad2d115abd786aa2bb9ff38d89f/battlefield-6-standard-edition-16x9.jpg',
   },
-  
 ];
 
 // Retourne l'URL du visuel officiel si le titre correspond, sinon null.
