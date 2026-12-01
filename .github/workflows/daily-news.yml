@@ -37,6 +37,7 @@ jobs:
         if: env.SKIP != 'true'
         env:
           ALLOW_MANUAL: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
+          FORCE_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
         run: node scripts/should-publish-news.cjs >> "$GITHUB_OUTPUT"
 
       - name: Generate news (fetch + rewrite via Mistral AI)

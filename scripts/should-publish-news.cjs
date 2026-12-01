@@ -10,6 +10,9 @@ const PARIS_TIME_ZONE = 'Europe/Paris';
 // exactement le créneau voulu hiver comme été.
 const PUBLISH_MINUTE = 5 * 60 + 30;
 
+// Contournement temporaire pour déploiement manuel immédiat
+const FORCE_PUBLISH = process.env.FORCE_PUBLISH === 'true';
+
 function parisDateKey(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: PARIS_TIME_ZONE,
@@ -33,6 +36,7 @@ function parisMinuteOfDay(date = new Date()) {
 }
 
 function shouldPublishNews({ date = new Date(), generatedAt = null, allowManual = false } = {}) {
+  if (FORCE_PUBLISH) return true;
   if (allowManual) return true;
   if (parisMinuteOfDay(date) < PUBLISH_MINUTE) return false;
   if (!generatedAt) return true;
