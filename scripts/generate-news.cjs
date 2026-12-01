@@ -473,5 +473,9 @@ async function publish(todayArticles, yesterdayArticles = []) {
 if (require.main === module) {
   main();
 }
+  if (process.env.ALLOW_FAKE_NEWS !== 'true') {
+    console.error('generate-news.cjs : contenu fictif desactive.');
+    process.exit(0);
+  }
 
 module.exports = { articlesPool, generateNews, buildFallbackContent, buildFallbackReview, main };
