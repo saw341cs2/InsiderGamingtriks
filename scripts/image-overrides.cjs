@@ -36,6 +36,14 @@ const OFFICIAL_IMAGES = [
     title: 'battlefield',
     image: 'https://drop-assets.ea.com/images/2I7VhVjwdzBgmbpeldmM8t/4f2dcad2d115abd786aa2bb9ff38d89f/battlefield-6-standard-edition-16x9.jpg',
   },
+  {
+    title: 'valorant',
+    image: 'https://images.unsplash.com/photo-1614294149010-950b698f72c0?w=800&h=450&fit=crop',
+  },
+  {
+    title: 'vct',
+    image: 'https://images.unsplash.com/photo-1614294149010-950b698f72c0?w=800&h=450&fit=crop',
+  },
 ];
 
 // Retourne l'URL du visuel officiel si le titre correspond, sinon null.
