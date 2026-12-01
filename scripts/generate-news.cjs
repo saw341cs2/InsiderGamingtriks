@@ -343,8 +343,120 @@ function saveNews(data) {
     console.log(`✅ Saved to: ${target}`);
   }
 }
+  if (process.env.ALLOW_FAKE_NEWS !== 'true') {
+    console.error('generate-news.cjs : contenu fictif desactive.');
+    process.exit(0);
+  }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function main() {
+function parisDay(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(d);
+}
+
+function readJsonSafe(file, fallback) {
+  try { return JSON.parse(fs.readFileSync(file, 'utf-8')); } catch { return fallback; }
+}
+
+// Ecarte les fausses news de generate-news.cjs et les anciennes images Unsplash
+function isStoredArticleUsable(a) {
+  return Boolean(a && a.url && a.image)
+    && !/insidertricks\.fr\/news\//i.test(a.url)
+    && !/images\.unsplash\.com/i.test(a.image);
+}
+
+function publishedTime(a) {
+  const t = new Date(a.publishedOn || a.dateTimePub || 0).getTime();
+  return Number.isNaN(t) ? 0 : t;
+}
+
+// La veille = les vraies news deja publiees avant aujourd'hui (jamais retirees au hasard)
+function loadYesterday(publicPath, todayKey) {
+  const current = readJsonSafe(path.join(publicPath, 'news.json'), { articles: [] });
+  const archives = readJsonSafe(path.join(publicPath, 'news-archives.json'), { articles: [] });
+  const pool = [...(current.articles || []), ...(archives.articles || [])]
+    .filter(isStoredArticleUsable)
+    .filter(a => parisDay(a.publishedOn || a.dateTimePub) !== todayKey)
+    .sort((a, b) => publishedTime(b) - publishedTime(a));
+  const out = [];
+  const urls = new Set();
+  const images = new Set();
+  for (const a of pool) {
+    if (urls.has(a.url) || images.has(a.image)) continue;
+    urls.add(a.url); images.add(a.image); out.push(a);
+    if (out.length >= MAX_YESTERDAY) break;
+  }
+  return out;
+}
+
+// Image de LA news : 1) image de l'article, 2) og:image de sa page, 3) visuel officiel du jeu.
+// Jamais d'image au hasard, jamais deux fois la meme image.
+async function resolveImage(article, usedImages) {
+  const usable = async url => Boolean(url) && isRealImage(url) && !usedImages.has(url) && await isImageReachable(url);
+  if (await usable(article.image)) return article.image;
+  if (isExternalUrl(article.url)) {
+    const og = await fetchOgImage(article.url);
+    if (await usable(og)) return og;
+  }
+  const official = findOfficialImage(article.title);
+  if (await usable(official)) return official;
+  return null;
+}
+
+async function pickArticles(candidates, limit, usedImages, usedUrls, useAI) {
+  const picked = [];
+  for (const candidate of candidates) {
+    if (picked.length >= limit) break;
+    const url = candidate.url || candidate.link;
+    if (!url || usedUrls.has(url)) continue;
+
+    const image = await resolveImage(candidate, usedImages);
+    if (!image) { console.log('   Pas d\'image fiable, news ignoree : ' + String(candidate.title || '').substring(0, 50)); continue; }
+
+    const rawText = `${candidate.title || ''} ${candidate.description || candidate.content || ''}`;
+    let article = null;
+    if (useAI) { article = await rewriteArticleWithAI({ ...candidate, image }); await sleep(800); }
+    if (!article && isLikelyFrench(rawText)) {
+      article = transformArticle({ ...candidate, image }, categorizeArticle(candidate.title || '', candidate.description || ''));
+    }
+    if (!article) { console.log('   Pas de version francaise fiable, news ignoree : ' + String(candidate.title || '').substring(0, 50)); continue; }
+
+    article.image = image;
+    usedImages.add(image);
+    usedUrls.add(url);
+    picked.push(article);
+  }
+  return picked;
+}
+
+async function publish(todayArticles, yesterdayArticles = []) {
+  const publicPath = path.join(__dirname, '..', 'public');
+  const now = new Date().toISOString();
+  const today = todayArticles.slice(0, MAX_NEWS).map(a => ({ ...a, publishedOn: now }));
+  const yesterday = yesterdayArticles.slice(0, MAX_YESTERDAY);
+  const output = { articles: [...today, ...yesterday], generatedAt: now };
+
+  // Ce qui sort de la page d'accueil part en archives
+  const keep = new Set(output.articles.map(a => a.url));
+  const previous = readJsonSafe(path.join(publicPath, 'news.json'), { articles: [] });
+  const archivePath = path.join(publicPath, 'news-archives.json');
+  const archives = readJsonSafe(archivePath, { articles: [] });
+  const known = new Set(archives.articles.map(a => a.url));
+  const dropped = (previous.articles || []).filter(a => a.url && !/insidertricks\.fr\/news\//i.test(a.url) && !keep.has(a.url) && !known.has(a.url));
+  archives.articles = [...dropped, ...archives.articles].slice(0, 100);
+  fs.writeFileSync(archivePath, JSON.stringify(archives, null, 2), 'utf-8');
+
+  fs.writeFileSync(path.join(publicPath, 'news.json'), JSON.stringify(output, null, 2), 'utf-8');
+  const docsPath = path.join(__dirname, '..', 'docs');
+  if (fs.existsSync(docsPath)) fs.writeFileSync(path.join(docsPath, 'news.json'), JSON.stringify(output, null, 2), 'utf-8');
+
+  console.log(`\n=== ${today.length} news aujourd'hui + ${yesterday.length} news hier ===`);
+  today.forEach((a, i) => console.log(`Aujourd'hui ${i + 1}. [${a.topic}] ${a.title.substring(0, 60)}`));
+  yesterday.forEach((a, i) => console.log(`Hier ${i + 1}. ${String(a.title).substring(0, 60)}`));
+}
   console.log('📰 Generating daily gaming news...');
   try {
     const newsData = generateNews();
@@ -361,5 +473,9 @@ async function main() {
 if (require.main === module) {
   main();
 }
+  if (process.env.ALLOW_FAKE_NEWS !== 'true') {
+    console.error('generate-news.cjs : contenu fictif desactive.');
+    process.exit(0);
+  }
 
 module.exports = { articlesPool, generateNews, buildFallbackContent, buildFallbackReview, main };
