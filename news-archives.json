@@ -1,0 +1,59 @@
+{
+  "articles": [
+    {
+      "title": "🏆 CS2 Major : NaVi et Vitality qualifiées pour les playoffs",
+      "summary": "Le Major CS2 bat son plein. Natus Vincere et Team Vitality sont les premières équipes à valider leur billet pour les playoffs du tournoi mondial.",
+      "content": "Le Major CS2 2026 continue de tenir toutes ses promesses. Natus Vincere et Team Vitality viennent de valider leur qualification pour les playoffs après des performances impressionnantes lors des phases de groupes. NaVi, portée par un s1mple en grande forme, a dominé son groupe sans concéder la moindre map. De son côté, Vitality a montré une cohésion exemplaire avec un ZywOo décisif dans les moments clés. Les quatre équipes restantes s'affronteront cette semaine pour tenter de décrocher le titre mondial et une part du prize pool de 1,25 million de dollars. La compétition s'annonce particulièrement serrée, avec plusieurs outsiders capables de créer la surprise.",
+      "review": "Un Major CS2 de haut niveau avec des favorites qui répondent présentes. NaVi et Vitality partent avec un avantage psychologique pour la suite.",
+      "categories": [
+        "FPS",
+        "COMPETITION",
+        "ESPORT"
+      ],
+      "topic": "COMPETITION",
+      "url": "https://insidertricks.fr/news/major-cs2-playoffs-2026",
+      "image": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Cs_gamer.jpg",
+      "dateTimePub": "2026-11-30T04:30:00.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "InsiderGamingtriks",
+      "imageCredit": null,
+      "publishedOn": "2026-11-30T04:30:00.000Z"
+    },
+    {
+      "title": "🎮 Battlefield 2042 : nouvelle saison avec une map inédite",
+      "summary": "EA et DICE lancent la nouvelle saison de Battlefield 2042 avec une carte tropicale, deux nouveaux spécialistes et un mode de jeu repensé.",
+      "content": "EA et DICE dévoilent le contenu de la nouvelle saison de Battlefield 2042. Au programme : une map tropicale inédite qui mise sur la destruction environnementale, deux nouveaux spécialistes avec des capacités uniques, et un mode de jeu « Conquête Assaut » qui renouvelle l'expérience classique. Cette mise à jour de contenu important arrive alors que le jeu cherche à regagner la confiance de sa communauté après un lancement difficile. Les développeurs promettent également des optimisations de performance et des corrections de bugs majeurs signalés par les joueurs.",
+      "review": "Une saison ambitieuse pour Battlefield 2042. La nouvelle map et le mode Conquête Assaut pourraient relancer l'intérêt des joueurs pour le titre.",
+      "categories": [
+        "FPS",
+        "JEUX"
+      ],
+      "topic": "FPS",
+      "url": "https://insidertricks.fr/news/battlefield-2042-nouvelle-saison",
+      "image": "https://commons.wikimedia.org/wiki/Special:Redirect/file/M1_Abrams.jpg",
+      "dateTimePub": "2026-11-30T04:30:00.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "InsiderGamingtriks",
+      "imageCredit": null,
+      "publishedOn": "2026-11-30T04:30:00.000Z"
+    },
+    {
+      "title": "💻 RTX 5070 : NVIDIA dévoile sa nouvelle carte graphique gaming",
+      "summary": "NVIDIA présente la GeForce RTX 5070, une carte graphique de milieu de gamme haut de gamme avec des performances en 1440p et 4K impressionnantes.",
+      "content": "NVIDIA officialise le lancement de la GeForce RTX 5070, sa nouvelle carte graphique destinée aux joueurs exigeants. Basée sur l'architecture Blackwell, la RTX 5070 promet des performances significativement supérieures à la génération précédente, notamment en 1440p et en 4K avec le ray tracing activé. La carte bénéficie également du DLSS 4.0 avec génération de frames multi-image, permettant d'atteindre des taux de rafraîchissement élevés dans les jeux les plus exigeants. Prix de lancement : 599 euros, disponibilité prévue dans deux semaines.",
+      "review": "Une carte graphique solide pour le gaming en 1440p. Le DLSS 4.0 fait une vraie différence sur les titres compatibles.",
+      "categories": [
+        "MATERIEL"
+      ],
+      "topic": "MATERIEL",
+      "url": "https://insidertricks.fr/news/rtx-5070-nvidia-gaming",
+      "image": "https://commons.wikimedia.org/wiki/Special:Redirect/file/Asus_Strix_RTX_4090.jpg",
+      "dateTimePub": "2026-11-30T04:30:00.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "InsiderGamingtriks",
+      "imageCredit": null,
+      "publishedOn": "2026-11-30T04:30:00.000Z"
+    }
+  ],
+  "generatedAt": "2026-11-30T04:30:00.000Z"
+}
