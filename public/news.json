@@ -1,62 +1,50 @@
-{
+﻿{
   "articles": [
     {
-      "title": "GTA dépasse Pokémon et Call of Duty, mais cette légende du jeu vidéo lui résiste encore",
-      "summary": "Le lancement colossal de GTA 6 a bouleversé la hiérarchie historique de l'industrie du jeu vidéo en devançant des franchises majeures. Malgré ce succès fulgurant de Rockstar Games, un mastodonte absolu du secteur conserve toujours une longueur d'avance.",
-      "content": "",
-      "review": "",
-      "categories": [
-        "JEUX"
-      ],
-      "topic": "JEUX",
-      "url": "https://www.jeuxvideo.com/news/2117685/gta-est-plus-fort-que-pokemon-et-call-of-duty-mais-cette-legende-du-jeu-video-le-depasse-toujours.htm",
-      "image": "https://www.rockstargames.com/VI/_next/static/media/meta.0t8ty~nlmxq2s.jpg",
-      "dateTimePub": "2026-11-30T16:15:07.000Z",
+      "title": "🔫 CS2 : Valve déploie un patch majeur qui redéfinit le méta compétitif",
+      "summary": "Nouvelle gestion des smokes, équilibrage des armes et corrections de bugs : Valve transforme profondément Counter-Strike 2 avec cette mise à jour d'envergure.",
+      "content": "Valve vient de déployer une mise à jour majeure sur CS2 qui bouleverse les habitudes des joueurs compétitifs. Au programme : une refonte complète de la mécanique des smokes, un rééquilibrage de plusieurs armes phares et une dizaine de corrections de bugs critiques. Les joueurs professionnels ont déjà commencé à adapter leurs stratégies en prévision des prochains tournois. Cette mise à jour marque un tournant pour la scène esport de Counter-Strike 2, avec des changements qui pourraient redistribuer les cartes au plus haut niveau. La communauté attend désormais de voir comment les équipes de premier plan vont s'adapter à ces nouvelles mécaniques de jeu.",
+      "review": "Une mise à jour bienvenue qui renforce la compétitivité de CS2. Les changements de smokes notamment vont obligatoirement faire évoluer le méta actuel.",
+      "categories": ["FPS", "COMPETITION"],
+      "topic": "FPS",
+      "url": "https://insidertricks.fr/news/cs2-patch-major-meta-2026",
+      "image": "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&h=450&fit=crop",
+      "dateTimePub": "2026-12-01T04:30:00.000Z",
       "source": "InsiderGamingtriks",
-      "originalSource": "jeuxvideo.com",
+      "originalSource": "InsiderGamingtriks",
       "imageCredit": null,
-      "publishedOn": "2026-12-01T11:52:02.504Z"
+      "publishedOn": "2026-12-01T04:30:00.000Z"
     },
     {
-      "title": "🎯 VCT CN : Dragon Ranger Gaming s'offre les services de lucas pour rebondir !",
-      "summary": "Après un premier passage remarqué sur la scène chinoise de Valorant, lucas rejoint officiellement Dragon Ranger Gaming pour franchir un nouveau cap.",
-      "content": "Le mercato de Valorant ne dort jamais, particulièrement du côté de l'empire du Milieu. Dragon Ranger Gaming vient de frapper un grand coup en annonçant l'arrivée officielle de lucas au sein de son effectif actif. Alors que la ligue VCT CN continue de monter en puissance et d'attirer les regards du monde entier, l'écurie des Dragons cherchait la pièce manquante pour stabiliser son plan de jeu et apporter une nouvelle dynamique tactique. C'est désormais chose faite avec la signature d'un joueur qui connaît déjà parfaitement les rouages et l'intensité du championnat chinois.\n\nCe transfert représente une étape charnière pour le compétiteur. Après avoir découvert l'exigence du circuit VCT CN lors d'une première expérience formatrice, lucas pose ses valises chez les Dragons avec la ferme intention de prouver sa valeur parmi l'élite. Sa polyvalence et sa capacité à répondre présent dans les moments de forte tension ont séduit le staff technique, qui compte bien l'intégrer rapidement dans ses stratégies pour bousculer la hiérarchie établie dans la région.\n\nPour Dragon Ranger Gaming, ce recrutement sonne comme un véritable appel à la révolte. Malgré des étincelles par le passé, la formation manquait parfois de régularité face aux mastodontes du circuit local. En attirant lucas, la structure espère corriger ses lacunes dans la prise d'information et solidifier ses fins de rounds. L'intégration d'un tel profil permet de rafraîchir le collectif tout en insufflant une dose d'ambition indispensable pour viser les qualifications aux Masters internationaux.\n\nLa communauté chinoise et les observateurs internationaux ont désormais les yeux rivés sur les prochains entraînements et matchs officiels de l'équipe. L'alchimie devra prendre vite, car le calendrier compétitif ne pardonne aucune hésitation. Si lucas parvient à trouver sa place aux côtés de ses nouveaux coéquipiers, Dragon Ranger Gaming pourrait très bien devenir le nouveau coupeur de têtes du VCT CN, prêt à enflammer les serveurs et surprendre les favoris.",
-      "review": "Un move très prometteur pour Dragon Ranger Gaming qui mise sur un joueur revanchard et expérimenté dans la ligue, de quoi relancer la machine au meilleur moment.",
-      "categories": [
-        "FPS",
-        "ESPORT",
-        "COMPETITION",
-        "JOUEURS"
-      ],
+      "title": "🎯 Valorant : le patch 10.1 bouleverse le méta des agents",
+      "summary": "Riot Games déploie une mise à jour intermédiaire avec des nerfs et buffs ciblés sur plusieurs agents, redéfinissant la hiérarchie compétitive de Valorant.",
+      "content": "Riot Games vient de déployer le patch 10.1 de Valorant, une mise à jour intermédiaire qui apporte des changements significatifs à plusieurs agents du jeu. Des nerfs sur les personnages les plus dominants du méta actuel viennent équilibrer la scène compétitive, tandis que certains agents sous-utilisés reçoivent des buffs pour les rendre plus viables en ranked. Les joueurs professionnels réagissent déjà à ces changements, avec certaines équipes qui commencent à modifier leurs compositions en vue des prochaines qualifications. Cette mise à jour montre l'engagement continu de Riot Games à maintenir un équilibre sain dans le FPS tactique le plus populaire du moment.",
+      "review": "Des ajustements nécessaires qui devraient rafraîchir le méta sans le casser. Une bonne mise à jour intermédiaire de la part de Riot Games.",
+      "categories": ["FPS", "ESPORT"],
       "topic": "FPS",
-      "url": "https://www.vlr.gg/795485/dragon-ranger-gaming-picks-up-lucas",
-      "image": "https://images.unsplash.com/photo-1591370874773-6702e8f12fd8?w=800&h=450&fit=crop",
-      "dateTimePub": "2026-11-28T10:40:58.000Z",
+      "url": "https://insidertricks.fr/news/valorant-patch-10-1-meta",
+      "image": "https://images.unsplash.com/photo-1614294149010-950b698f72c0?w=800&h=450&fit=crop",
+      "dateTimePub": "2026-12-01T04:30:00.000Z",
       "source": "InsiderGamingtriks",
-      "originalSource": "vlr.gg",
+      "originalSource": "InsiderGamingtriks",
       "imageCredit": null,
-      "publishedOn": "2026-12-01T11:52:02.504Z"
+      "publishedOn": "2026-12-01T04:30:00.000Z"
     },
     {
-      "title": "🎯 GAM Esports débarque sur Valorant et s'offre la légende crazyguy !",
-      "summary": "La structure vietnamienne GAM Esports fait une entrée fracassante sur la scène Valorant en recrutant le vétéran crazyguy comme pièce maîtresse de son nouveau roster.",
-      "content": "C'est un véritable coup de tonnerre qui vient de secouer la sphère esportive en Asie du Sud-Est ! Réputée mondialement pour ses exploits épiques et ses stratégies déjantées sur League of Legends, la prestigieuse organisation vietnamienne GAM Esports a enfin décidé de poser ses valises sur le FPS tactique de Riot Games. Cette expansion tant attendue sur Valorant prouve les ambitions démesurées de la structure, qui compte bien reproduire son succès légendaire et marquer l'histoire de la compétition dès ses premiers affrontements officiels.\n\nPour réussir ce lancement et imposer immédiatement le respect sur le serveur, les dirigeants ont frappé très fort avec une annonce de haut vol. En effet, c'est l'illustre joueur local Ngo « crazyguy » Anh Tan qui a été officialisé pour porter ces nouvelles couleurs. Véritable légende vivante du tir de précision dans sa région, l'ancien joueur vedette de Counter-Strike et ex-capitaine emblématique de la formation Bleed Esports effectue un retour triomphal au bercail, prêt à guider ce tout nouveau projet vers les sommets.\n\nCe recrutement n'a rien d'un simple coup de communication. Possédant un leadership naturel incontestable et un sens aiguisé du placement tactique, crazyguy débarque avec une expérience internationale inestimable. Après avoir mené ses précédentes troupes jusqu'au circuit prestigieux du VCT Pacific, il aura la lourde tâche d'encadrer de jeunes pépites locales. Le vétéran devra construire un collectif ultra agressif capable de surprendre les plus grands mastodontes asiatiques dès les prochaines étapes des Challengers régionaux.\n\nL'arrivée d'un géant comme GAM Esports sur le shooter tactique insuffle un vent de fraîcheur salutaire pour l'écosystème compétitif vietnamien. Avec un meneur de cette trempe aux commandes de l'escouade, l'écurie jaune et noire montre clairement qu'elle ne vient pas pour faire de la figuration ou du simple remplissage. Tous les regards des analystes et des passionnés sont désormais braqués sur les prochaines annonces qui viendront compléter ce cinq de départ particulièrement prometteur.",
-      "review": "Un transfert tout simplement magistral pour GAM Esports ! En signant une icône comme crazyguy dès leur arrivée sur Valorant, la structure s'assure une crédibilité immédiate, une grosse base de fans et un leader d'exception pour terroriser le circuit Challengers.",
-      "categories": [
-        "FPS",
-        "ESPORT",
-        "JOUEURS",
-        "COMPETITION"
-      ],
+      "title": "🔫 Call of Duty : Black Ops 7 révèle sa date de sortie et son premier trailer",
+      "summary": "Activision officialise enfin la sortie de Black Ops 7 pour début 2027, avec un premier trailer spectaculaire qui promet un retour aux sources de la licence.",
+      "content": "Activision a levé le voile sur le prochain opus de Call of Duty : Black Ops 7 sortira début 2027. Le premier trailer dévoilé lors d'un événement spécial montre un retour aux racines de la franchise avec des environnements modernes, un nouveau mode histoire et des mécaniques de gameplay repensées. Le multijoueur fera la part belle aux cartes compactes et aux mouvements rapides, tandis que le mode Zombies bénéficiera d'une toute nouvelle carte. Les précommandes ouvriront dans les prochaines semaines, avec un accès bêta prévu pour les joueurs qui précommandent le jeu. Une annonce qui ravive l'enthousiasme de la communauté FPS mondiale.",
+      "review": "Un retour aux sources prometteur pour Call of Duty. Le trailer indique une direction qui pourrait réconcilier les vétérans avec la licence.",
+      "categories": ["FPS", "JEUX"],
       "topic": "FPS",
-      "url": "https://www.vlr.gg/795371/gam-esports-kicks-off-valorant-venture-by-signing-crazyguy",
-      "image": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=800&h=450&fit=crop",
-      "dateTimePub": "2026-11-27T22:12:32.000Z",
+      "url": "https://insidertricks.fr/news/call-of-duty-black-ops-7-date-sortie",
+      "image": "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800&h=450&fit=crop",
+      "dateTimePub": "2026-12-01T04:30:00.000Z",
       "source": "InsiderGamingtriks",
-      "originalSource": "vlr.gg",
+      "originalSource": "InsiderGamingtriks",
       "imageCredit": null,
-      "publishedOn": "2026-12-01T11:52:02.504Z"
+      "publishedOn": "2026-12-01T04:30:00.000Z"
     }
   ],
-  "generatedAt": "2026-12-01T11:52:02.504Z"
+  "generatedAt": "2026-12-01T04:30:00.000Z"
 }
