@@ -82,7 +82,7 @@ const BAD_IMAGE = /logo|favicon|avatar|placeholder|default[-_.]|sprite|gravatar|
 function isRealImage(url) {
   return typeof url === 'string'
     && /^https?:\/\//i.test(url)
-    && !/steamstatic\.com|images\.unsplash\.com/i.test(url)
+    && !/steamstatic\\.com/i.test(url)
     && !BAD_IMAGE.test(url);
 }
 
@@ -912,3 +912,4 @@ if (require.main === module) main().catch(error => {
 });
 
 module.exports = { isFpsArticle, isFrenchGamingArticle, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, prepareArticlesWithoutAI, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };
+
