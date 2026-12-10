@@ -1,6 +1,36 @@
 {
   "articles": [
     {
+      "title": "🎯 TenZ et T1 font le point sur leur préparation pour le VCT 2027",
+      "summary": "TenZ exprime sa soif naturelle de victoire tandis que T1 détaille son entraînement en vue du VCT 2027.",
+      "content": "La compétition approche à grands pas et les structures affûtent leurs stratégies. C'est notamment le cas pour T1, dont les membres ont récemment pris la parole pour évoquer leurs progrès collectifs.\n\nAux côtés de ses coéquipiers, TenZ s'est exprimé sur l'avancée de leur préparation. L'équipe a partagé les détails de son évolution afin d'aborder les prochaines échéances dans les meilleures conditions possibles.\n\nAu cœur de ces échanges, TenZ a particulièrement insisté sur son état d'esprit compétitif. Le joueur a déclaré qu'il pensait avoir toujours possédé un désir inné de simplement gagner, affirmant ainsi sa motivation intacte.\n\nT1 concentre désormais tous ses efforts en direction du VCT 2027. Le groupe espère que cette phase de travail intensif portera ses fruits dès l'ouverture des hostilités sur le serveur.",
+      "review": "La détermination de TenZ combinée au travail de T1 promet une montée en puissance intéressante à suivre pour le VCT 2027.",
+      "categories": [
+        "FPS",
+        "COMPETITION",
+        "JOUEURS",
+        "ESPORT"
+      ],
+      "topic": "FPS",
+      "url": "https://www.vlr.gg/799559/tenz-quot-i-think-ive-always-just-had-an-innate-desire-to-just-win-quot",
+      "image": "https://owcdn.net/img/6b1aeab6d7545.png",
+      "dateTimePub": "2026-12-10T18:28:24.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "vlr.gg",
+      "publishedOn": "2026-12-10T18:59:07.578Z"
+    },
+    {
+      "title": "Test Ooni Halo Core : ce pétrin à spirale va changer vos pizzas maison",
+      "body": "L'Ooni Halo Core est un pétrin à spirale à bol rotatif de 4,5 L, vendu 599 euros en France, il reprend le principe du Halo Pro dans un format plus compact, pour 200 euros de moins.",
+      "url": "https://www.journaldugeek.com/test/test-ooni-halo-core-ce-petrin-a-spirale-va-changer-vos-pizzas-maison/",
+      "image": "https://www.journaldugeek.com/app/uploads/2026/12/ooni-halo-hero-1280x853.jpg",
+      "dateTimePub": "2026-12-10T17:00:04.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "journaldugeek.com",
+      "topic": "FPS",
+      "publishedOn": "2026-12-10T18:59:07.578Z"
+    },
+    {
       "title": "Les Avengers du jeu vidéo se réunissent pour créer la suite d'un FPS légendaire",
       "body": "Quand on évoque le nom d’Activision dans le monde du FPS, on pense tout de suite à Call of Duty. Cependant, depuis quelques mois, le groupe américain s’occupe de renvoyer une légende du FPS SF au combat en réanimant la licence Halo. John-117 est entre les mains de vétérans de l’industrie pour tout détruire...",
       "url": "https://www.jeuxvideo.com/news/2118875/les-avengers-du-jeu-video-se-reunissent-pour-creer-la-suite-d-un-fps-legendaire.htm",
@@ -37,29 +67,7 @@
       "originalSource": "gameblog.fr",
       "topic": "FPS",
       "publishedOn": "2026-12-08T14:55:00.220Z"
-    },
-    {
-      "title": "« Vous m'avez eu à Fortiche » Avis aux fans d'Arcane, Fortiche vous donne rendez-vous pour un film sur Valorant, l'autre jeu phénomène de Riot",
-      "body": "Le studio d'animation Fortiche Production va de nouveau s'attaquer à un univers Riot Games après Arcane. Il annonce un court-métrage Valorant pour très bientôt.",
-      "url": "https://www.gameblog.fr/https://www.gameblog.fr/geek/ed/news/valorant-court-metrage-fortiche-annonce-728455",
-      "image": "https://cdn-uploads.gameblog.fr/img/news/400221_626948bce82e4.jpg",
-      "dateTimePub": "2026-12-08T10:51:56.000Z",
-      "source": "InsiderGamingtriks",
-      "originalSource": "gameblog.fr",
-      "topic": "FPS",
-      "publishedOn": "2026-12-08T14:55:00.220Z"
-    },
-    {
-      "title": "Gabe Newell, le patron milliardaire de Steam, s'est fait recaler par son équipe sur une idée trop dangereuse",
-      "body": "À la tête de Valve, Gabe Newell a bâti un empire avec Steam, mais il a aussi failli commettre une énorme erreur. Passionné par la forge et les armes blanches, le milliardaire voulait commercialiser un véritable couteau Counter-Strike sur la boutique officielle du studio... avant d'être ramené à la raison...",
-      "url": "https://www.jeuxvideo.com/news/2118894/gabe-newell-le-patron-milliardaire-de-steam-s-est-fait-recaler-par-son-equipe-sur-une-idee-trop-dangereuse.htm",
-      "image": "https://image.jeuxvideo.com/medias-lg/179640/1796399447-7483-card.jpg",
-      "dateTimePub": "2026-12-07T20:40:09.000Z",
-      "source": "InsiderGamingtriks",
-      "originalSource": "jeuxvideo.com",
-      "topic": "FPS",
-      "publishedOn": "2026-12-08T14:55:00.220Z"
     }
   ],
-  "generatedAt": "2026-12-09T17:29:05.427Z"
+  "generatedAt": "2026-12-10T18:59:07.578Z"
 }
