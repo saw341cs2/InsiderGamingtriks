@@ -1,6 +1,57 @@
 {
   "articles": [
     {
+      "title": "Les serveurs d'Escape from Tarkov coupés pour une durée indéterminée après une maintenance imprévue de plus de 12 heures",
+      "summary": "Les serveurs d'Escape from Tarkov sont actuellement hors ligne suite à une maintenance non planifiée qui dépasse désormais les 12 heures. Les développeurs ont annoncé une interruption d'une durée indéterminée le temps de résoudre les problèmes techniques.",
+      "content": "",
+      "review": "",
+      "categories": [
+        "JEUX"
+      ],
+      "topic": "JEUX",
+      "url": "https://www.pcgamer.com/games/fps/escape-from-tarkov-servers-down-indefinitely-as-unscheduled-maintenance-lasts-over-12-hours/",
+      "image": "https://cdn.mos.cms.futurecdn.net/yCvVpTt3ZcgiJjr85uqvaj-1920-80.jpg",
+      "dateTimePub": "2026-12-14T11:13:39.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "pcgamer.com",
+      "publishedOn": "2026-12-14T19:57:45.421Z"
+    },
+    {
+      "title": "🎯 Halo Campaign Evolved : le mode Baptême du feu débarque dans un climat très lourd",
+      "summary": "Halo: Campaign Evolved déploie son imposante mise à jour intégrant le Baptême du feu dès le 15 décembre, alors que le studio s'apprête à passer la main.",
+      "content": "Gros branle-bas de combat pour les fans du Spartan ! Halo: Campaign Evolved s'apprête à recevoir un patch massif dès demain, le 15 décembre. Les joueurs sur Xbox, PlayStation et PC vont enfin pouvoir poser leurs mains sur le très attendu mode Baptême du feu, apportant une bonne dose d'action coopérative face aux vagues ennemies.\n\nCette mise à jour d'envergure débarque pourtant dans une ambiance particulièrement morose en coulisses. Le titre s'annonce en effet comme l'ultime projet de la franchise chapeauté par Halo Studios. Après cet épisode, les rênes de la célèbre saga seront officiellement confiées à Activision, marquant un tournant historique pour la licence de tir à la première personne.\n\nIl faut dire que le jeu traîne un lourd passif commercial depuis sa sortie. Les ventes n'ont pas atteint les sommets espérés et l'accueil général est resté particulièrement tiède. La communauté et les observateurs ont rapidement pointé du doigt un coupable évident pour expliquer cette déconvenue : l'absence pure et simple d'un volet multijoueur compétitif au lancement.\n\nTous les espoirs reposent désormais sur ce déploiement imminent pour tenter d'inverser la vapeur. Reste à voir si l'ajout du mode Baptême du feu suffira à relancer l'intérêt des joueurs et à offrir un baroud d'honneur décent à Halo Studios avant la grande transition vers Activision.",
+      "review": "L'arrivée du Baptême du feu est une excellente nouvelle sur le papier, mais ce déploiement ressemble surtout à une tentative désespérée de sauver les meubles avant le changement d'ère.",
+      "categories": [
+        "FPS",
+        "JEUX"
+      ],
+      "topic": "FPS",
+      "url": "https://www.eurogamer.net/halo-campaign-firefight-update-release-date",
+      "image": "https://assetsio.gnwcdn.com/Halo-Firefight-header.jpg?width=690&quality=85&format=jpg&auto=webp",
+      "dateTimePub": "2026-12-14T09:43:10.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "eurogamer.net",
+      "publishedOn": "2026-12-14T19:57:45.421Z"
+    },
+    {
+      "title": "🎯 Rainbow Six Siege : Le directeur de Subnautica 2 affiche 1200 heures au compteur",
+      "summary": "Anthony Gallegos, directeur créatif de Subnautica 2, cumule 1 200 heures sur Rainbow Six Siege et casse son image de joueur pacifiste.",
+      "content": "On a tendance à coller des étiquettes un peu trop vite dans l'industrie vidéoludique. Parce qu'il supervise le développement de Subnautica 2, Anthony Gallegos subit régulièrement les préjugés d'une communauté qui imagine les créateurs de jeux d'exploration sous-marine totalement hermétiques à la violence des affrontements armés.\n\nLe directeur créatif a pourtant tenu à remettre les pendules à l'heure concernant ses réelles passions de joueur. Les gens ont souvent tendance à croire qu'il est une sorte de pacifiste en raison de la nature de son projet actuel, mais la réalité de son profil de joueur s'avère radicalement différente.\n\nLoin du calme des fonds marins, Gallegos est en vérité un compétiteur acharné sur les serveurs du FPS tactique d'Ubisoft. Il totalise en effet plus de 1 200 heures de jeu sur Rainbow Six Siege, prouvant son attachement viscéral aux fusillades stratégiques et intenses.\n\nCet investissement massif démontre une facette inattendue du développeur. Entre la gestion de la survie aquatique et les assauts tactiques en équipe, Anthony Gallegos prouve qu'un concepteur d'univers contemplatifs peut aussi être un mordu invétéré de tir à la première personne.",
+      "review": "Voir le directeur d'un jeu de survie aquatique revendiquer 1 200 heures sur Rainbow Six Siege prouve une fois de plus que les développeurs sont avant tout des passionnés de FPS exigeants.",
+      "categories": [
+        "FPS",
+        "JOUEURS",
+        "JEUX"
+      ],
+      "topic": "FPS",
+      "url": "https://www.pcgamer.com/gaming-industry/anthony-gallegos-creative-director-of-subnautica-2-has-1-200-hours-in-rainbow-six-siege-because-i-work-on-subnautica-people-are-like-oh-that-dude-must-be-some-pacifist-or-something/",
+      "image": "https://cdn.mos.cms.futurecdn.net/GBPaiGzXSukv6QpUYrPuSY-1920-80.png",
+      "dateTimePub": "2026-12-13T17:00:00.000Z",
+      "source": "InsiderGamingtriks",
+      "originalSource": "pcgamer.com",
+      "publishedOn": "2026-12-13T18:15:50.090Z"
+    },
+    {
       "title": "🎯 Coup de tonnerre sur Valorant : Wolves Esports tire sa révérence",
       "summary": "La structure Wolves Esports prend officiellement ses distances avec la scène compétitive de Valorant.",
       "content": "Le monde de l'esport sur Valorant vient de subir une nouvelle secousse inattendue. Wolves Esports a pris la décision radicale de s'éloigner du célèbre jeu de tir tactique de Riot Games, laissant un vide soudain dans l'écosystème compétitif.\n\nCe départ marque un coup dur supplémentaire pour la scène professionnelle du FPS. L'organisation a choisi de faire ses valises et d'abandonner ses activités sur ce titre, rejoignant ainsi la liste des structures qui se retirent de la course.\n\nComme le souligne l'annonce, c'est une écurie de plus qui mord la poussière dans ce milieu impitoyable. Les départs s'enchaînent et mettent en lumière les difficultés persistantes rencontrées par les clubs esportifs actuels.\n\nCette désertion laisse désormais la communauté et les observateurs face à une réalité amère. La présence de Wolves Esports sur les serveurs compétitifs de Valorant appartient désormais officiellement au passé.",
