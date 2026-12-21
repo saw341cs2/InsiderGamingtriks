@@ -64,13 +64,13 @@ function generateHtml(page) {
   <meta name="twitter:description" content="${page.description}" />
   <meta name="twitter:image" content="https://www.insidertricks.fr/splash.png" />
   <link rel="icon" type="image/png" href="/splash.png" />
-  <meta http-equiv="refresh" content="0; url=/" />
+  
 </head>
 <body>
   <h1>${page.title}</h1>
   <p>${page.description}</p>
   <p>Redirection vers l'application... <a href="/">Clique ici si tu n'es pas redirigé</a></p>
-  <script>window.location.href = '/';</script>
+  
 </body>
 </html>`;
 }
