@@ -5,6 +5,13 @@ const distDir = path.resolve(__dirname, '..', 'dist');
 
 const pages = [
   {
+    route: '/astuces',
+    file: 'astuces/index.html',
+    title: 'Astuces Gaming FPS - Insider Gaming Tricks | Guides CS2, CoD & Battlefield',
+    description: 'Découvre nos meilleures astuces, réglages et guides d\'armes pour Counter-Strike 2, Call of Duty, Battlefield et Valorant.',
+    keywords: 'astuces gaming, astuces fps, guides armes, cs2, battlefield, call of duty',
+  },
+  {
     route: '/archives',
     file: 'archives/index.html',
     title: 'Archives - InsiderGamingTricks | Toutes les astuces gaming',
@@ -44,18 +51,18 @@ function generateHtml(page) {
   <meta name="description" content="${page.description}" />
   <meta name="keywords" content="${page.keywords}" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://insidertricks.fr${page.route}" />
+  <link rel="canonical" href="https://www.insidertricks.fr${page.route}" />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://insidertricks.fr${page.route}" />
+  <meta property="og:url" content="https://www.insidertricks.fr${page.route}" />
   <meta property="og:title" content="${page.title}" />
   <meta property="og:description" content="${page.description}" />
-  <meta property="og:image" content="https://insidertricks.fr/splash.png" />
+  <meta property="og:image" content="https://www.insidertricks.fr/splash.png" />
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:site_name" content="InsiderGamingTricks" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${page.title}" />
   <meta name="twitter:description" content="${page.description}" />
-  <meta name="twitter:image" content="https://insidertricks.fr/splash.png" />
+  <meta name="twitter:image" content="https://www.insidertricks.fr/splash.png" />
   <link rel="icon" type="image/png" href="/splash.png" />
   <meta http-equiv="refresh" content="0; url=/" />
 </head>
