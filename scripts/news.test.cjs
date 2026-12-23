@@ -7,6 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const {
   isFpsArticle,
+  selectGamingCandidates,
   isLikelyFrench,
   isRealImage,
   fixImages,
@@ -31,6 +32,33 @@ test('filtre les FPS et rejette les autres jeux', () => {
   assert.equal(isFpsArticle('Doom: The Dark Ages reçoit une mise à jour', ''), true);
 });
 
+test('complète les candidats FPS avec des actualités gaming francophones pertinentes', () => {
+  const generalGaming = {
+    title: "Clair Obscur : Expedition 33 remporte le prix du jeu de l'année",
+    description: 'Le studio français repart avec la plus haute distinction du jeu vidéo. Un jeu magnifique qui impressionne les joueurs.',
+    publishedAt: '2026-12-23T10:00:00.000Z',
+  };
+  const unrelated = {
+    title: 'OpenAI annonce un nouveau modèle IA',
+    description: 'Le modèle sert aux développeurs pour créer des applications intelligentes.',
+  };
+  const firstFps = {
+    title: 'Valorant annonce un nouveau tournoi',
+    description: 'Les équipes se préparent.',
+    publishedAt: '2026-12-22T10:00:00.000Z',
+  };
+  const secondFps = {
+    title: 'Mise à jour de Counter-Strike 2',
+    description: 'Valve ajuste les armes.',
+    publishedAt: '2026-12-22T11:00:00.000Z',
+  };
+
+  assert.deepEqual(
+    selectGamingCandidates([generalGaming, unrelated, firstFps, secondFps]),
+    [secondFps, firstFps, generalGaming],
+  );
+});
+
 test('refuse un contenu anglais après réécriture IA', () => {
   assert.equal(isLikelyFrench(
     'Bungie decide their destiny is to do more Destiny after all, pledging to bring back vaulted campaigns. Read more',
@@ -52,6 +80,7 @@ test('le fallback génère six articles sur deux jours sans images inventées', 
 test('accepte les images d’article mais écarte les jaquettes et visuels génériques', () => {
   assert.equal(isRealImage('https://media.example.com/articles/tournament-final.jpg'), true);
   assert.equal(isRealImage('https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg'), false);
+  assert.equal(isRealImage('https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg'), true);
   assert.equal(isRealImage('https://images.unsplash.com/photo-123'), false);
   assert.equal(isRealImage('https://www.vlr.gg/img/vlr/card.png'), false);
   assert.equal(isRealImage('data:image/svg+xml,<svg></svg>'), false);
@@ -173,30 +202,36 @@ test('un article français de la veille est repris tel quel côté archives', ()
   assert.equal(isLikelyFrench(`${article.title} ${article.summary}`), true);
 });
 
-test('les news des grands jeux utilisent le visuel officiel du jeu', () => {
-  const [gta, cod, autr] = applyOfficialImages([
+test('les jeux identifiés utilisent leur propre visuel officiel en dernier recours', () => {
+  const [gta, cod, cs2, valorant, battlefield, apex, fortnite, autr] = applyOfficialImages([
+    { title: 'GTA 6 dévoile une nouvelle bande-annonce' },
+    { title: 'Call of Duty annonce une nouvelle saison' },
     {
-      title: "GTA 6 : la course aux portages PC non officiels raillée par un ex-développeur",
-      image: 'https://media.example.com/articles/gta.jpg',
+      title: 'Counter-Strike 2 reçoit une mise à jour',
     },
-    {
-      title: 'Call of Duty aurait perdu 44 % de ses joueurs',
-      image: 'https://media.example.com/articles/cod.jpg',
-    },
+    { title: 'Valorant annonce une nouvelle saison' },
+    { title: 'Battlefield 6 dévoile son mode compétitif' },
+    { title: 'Apex Legends présente une nouvelle saison' },
+    { title: 'Fortnite annonce un événement', image: 'https://media.example.com/fortnite.jpg' },
     { title: 'Une news sur un jeu inconnu', image: 'https://media.example.com/articles/autre.jpg' },
   ]);
   assert.ok(gta.image.startsWith('https://www.rockstargames.com/VI/'));
   assert.ok(cod.image.startsWith('https://www.callofduty.com/'));
+  assert.equal(cs2.image, 'https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg');
+  assert.equal(valorant.image, 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL');
+  assert.equal(battlefield.image, 'https://drop-assets.ea.com/images/2I7VhVjwdzBgmbpeldmM8t/4f2dcad2d115abd786aa2bb9ff38d89f/battlefield-6-standard-edition-16x9.jpg');
+  assert.equal(apex.image, 'https://drop-assets.ea.com/images/3y7UvygiXzw9jlo05Mn3I5/3d6885fa12103d27c410646df999b979/Apex_S31-Season-Page-16x9.jpg?im=AspectCrop=(16,9),xPosition=0.76875,yPosition=0.4444444444444444');
+  assert.equal(fortnite.image, 'https://media.example.com/fortnite.jpg');
   assert.equal(autr.image, 'https://media.example.com/articles/autre.jpg');
 });
 
 test('deux news du même jeu ne partagent pas le même visuel officiel', () => {
   const [first, second] = applyOfficialImages([
-    { title: 'GTA 6 enflamme les joueurs', image: 'https://media.example.com/articles/gta1.jpg' },
-    { title: 'Nouvelle bande-annonce de GTA 6', image: 'https://media.example.com/articles/gta2.jpg' },
+    { title: 'Counter-Strike 2 enflamme les joueurs' },
+    { title: 'Nouvelle mise à jour de CS2' },
   ]);
-  assert.ok(first.image.startsWith('https://www.rockstargames.com/VI/'));
-  assert.equal(second.image, 'https://media.example.com/articles/gta2.jpg');
+  assert.equal(first.image, 'https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg');
+  assert.equal(second.image, undefined);
 });
 
 test('complète le lot avec de vraies news gaming françaises hors FPS', () => {

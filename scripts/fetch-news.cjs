@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { findOfficialImage } = require('./image-overrides.cjs');
+const { OFFICIAL_IMAGES, findOfficialImage } = require('./image-overrides.cjs');
 
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
@@ -22,12 +22,14 @@ function escapeRegExp(text) {
 
 // Images à écarter : logos, icônes, avatars, images par défaut...
 const BAD_IMAGE = /logo|favicon|avatar|placeholder|default[-_.]|sprite|gravatar|news\.google|googleusercontent|vlr\.gg\/img\/vlr\/card\.png|\.svg(\?|$)/i;
+const OFFICIAL_IMAGE_URLS = new Set(OFFICIAL_IMAGES.map(({ image }) => image));
 
 // Vraie image d'article = lien http(s) qui n'est ni un logo ni une image générique
 function isRealImage(url) {
   return typeof url === 'string'
     && /^https?:\/\//i.test(url)
-    && !/steamstatic\\.com/i.test(url)
+    && (!/steamstatic\.com/i.test(url) || OFFICIAL_IMAGE_URLS.has(url))
+    && !/images\.unsplash\.com/i.test(url)
     && !BAD_IMAGE.test(url);
 }
 
@@ -467,12 +469,31 @@ const GAMING_KEYWORDS = [
   'démo', 'early access', 'fps', 'shooter', 'mmorpg', 'rpg',
 ];
 
-// Conservé pour compatibilité (tests). N'est plus utilisé pour publier : le site est dédié au FPS.
+// Articles gaming francophones hors FPS : ils complètent le lot si nécessaire.
 function isFrenchGamingArticle(title, description) {
   const text = `${title} ${description || ''}`.toLowerCase();
   if (NON_GAMING_KEYWORDS.some(kw => keywordMatches(text, kw))) return false;
   if (!isLikelyFrench(text)) return false;
   return GAMING_KEYWORDS.some(kw => keywordMatches(text, kw));
+}
+
+function selectGamingCandidates(articles) {
+  const fpsArticles = [];
+  const otherGamingArticles = [];
+  for (const article of articles) {
+    const title = article.title || '';
+    const description = article.description || article.content || '';
+    if (isFpsArticle(title, description)) {
+      fpsArticles.push(article);
+    } else if (isFrenchGamingArticle(title, description)) {
+      otherGamingArticles.push(article);
+    }
+  }
+  const newestFirst = (a, b) =>
+    new Date(b.publishedAt || b.dateTimePub || 0) - new Date(a.publishedAt || a.dateTimePub || 0);
+  fpsArticles.sort(newestFirst);
+  otherGamingArticles.sort(newestFirst);
+  return [...fpsArticles, ...otherGamingArticles];
 }
 
 // Sujet d'une news, pour ne pas publier 3 news sur le même jeu d'affilée
@@ -821,10 +842,9 @@ async function main() {
     return true;
   });
 
-  // FPS uniquement, les plus récents d'abord
-  const gaming = unique.filter(a => isFpsArticle(a.title, a.description || a.content || ''));
-  console.log(`Articles FPS: ${gaming.length}`);
-  gaming.sort((a, b) => new Date(b.publishedAt || b.dateTimePub || 0) - new Date(a.publishedAt || a.dateTimePub || 0));
+  // Les FPS restent prioritaires, les autres sujets gaming complètent le lot.
+  const gaming = selectGamingCandidates(unique);
+  console.log(`Articles gaming éligibles: ${gaming.length}`);
 
   const hasAI = process.env.MISTRAL_API_KEY || process.env.GEMINI_API_KEY;
   const publicPath = path.join(__dirname, '..', 'public');
@@ -854,4 +874,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 1;
 });
 
-module.exports = { isFpsArticle, isFrenchGamingArticle, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, prepareArticlesWithoutAI, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };
+module.exports = { isFpsArticle, isFrenchGamingArticle, selectGamingCandidates, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, prepareArticlesWithoutAI, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };

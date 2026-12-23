@@ -1,54 +1,56 @@
-// Visuels officiels par jeu, utilisés en priorité sur les vignettes des sites d'actu.
-// Une entrée = mot-clé dans le titre (minuscules) + URL image stable vérifiée.
-
+// Images officielles utilisées uniquement en dernier recours, quand l'article
+// source et sa page ne fournissent pas de visuel exploitable.
 const OFFICIAL_IMAGES = [
   {
-    title: 'valorant',
-    image: 'https://images.unsplash.com/photo-1614294149010-950b698f72c0?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'vct',
-    image: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'call of duty',
-    image: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'warzone',
-    image: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'black ops',
-    image: 'https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'apex legends',
-    image: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'battlefield',
-    image: 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'counter-strike',
-    image: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&h=450&fit=crop',
-  },
-  {
-    title: 'cs2',
-    image: 'https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&h=450&fit=crop',
-  },
-  {
     title: 'grand theft auto',
-    image: 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=800&h=450&fit=crop',
+    image: 'https://www.rockstargames.com/VI/_next/static/media/meta.0t8ty~nlmxq2s.jpg',
+  },
+  {
+    title: 'gta 6',
+    image: 'https://www.rockstargames.com/VI/_next/static/media/meta.0t8ty~nlmxq2s.jpg',
   },
   {
     title: 'gta',
-    image: 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=800&h=450&fit=crop',
+    image: 'https://www.rockstargames.com/VI/_next/static/media/meta.0t8ty~nlmxq2s.jpg',
+  },
+  {
+    title: 'call of duty',
+    image: 'https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/store/games/bo6/Store_BO6PDP_Hero.webp',
+  },
+  {
+    title: 'warzone',
+    image: 'https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/store/games/bo6/Store_BO6PDP_Hero.webp',
+  },
+  {
+    title: 'black ops',
+    image: 'https://www.callofduty.com/content/dam/atvi/callofduty/cod-touchui/store/games/bo6/Store_BO6PDP_Hero.webp',
+  },
+  {
+    title: 'valorant',
+    image: 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL',
+  },
+  {
+    title: 'counter-strike',
+    image: 'https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg',
+  },
+  {
+    title: 'counter strike',
+    image: 'https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg',
+  },
+  {
+    title: 'cs2',
+    image: 'https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg',
+  },
+  {
+    title: 'battlefield 6',
+    image: 'https://drop-assets.ea.com/images/2I7VhVjwdzBgmbpeldmM8t/4f2dcad2d115abd786aa2bb9ff38d89f/battlefield-6-standard-edition-16x9.jpg',
+  },
+  {
+    title: 'apex legends',
+    image: 'https://drop-assets.ea.com/images/3y7UvygiXzw9jlo05Mn3I5/3d6885fa12103d27c410646df999b979/Apex_S31-Season-Page-16x9.jpg?im=AspectCrop=(16,9),xPosition=0.76875,yPosition=0.4444444444444444',
   },
 ];
 
-// Retourne l'URL du visuel officiel si le titre correspond, sinon null.
 function findOfficialImage(title) {
   const normalized = String(title || '').toLowerCase();
   if (!normalized) return null;
