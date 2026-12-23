@@ -11,6 +11,7 @@ const {
   isLikelyFrench,
   hasCompleteEditorialArticle,
   canPublishNews,
+  rewriteArticleWithAI,
   isRealImage,
   fixImages,
   dedupeImages,
@@ -124,6 +125,49 @@ test('ne publie que trois articles éditoriaux complets avec un avis', () => {
   assert.equal(canPublishNews([article, article, article]), true);
   assert.equal(canPublishNews([article, article]), false);
   assert.equal(canPublishNews([article, article, { body: 'Un résumé court.' }]), false);
+});
+
+test('réécrit avec le modèle local sans appeler les API payantes', async () => {
+  const envNames = ['OLLAMA_MODEL', 'OLLAMA_HOST', 'MISTRAL_API_KEY', 'GEMINI_API_KEY'];
+  const previousEnv = Object.fromEntries(envNames.map(name => [name, process.env[name]]));
+  const previousFetch = global.fetch;
+  const paragraph = 'Cette actualité concerne les joueurs et décrit les changements annoncés pour la compétition. La source précise le calendrier et les équipes concernées. Les prochaines rencontres permettront de vérifier les effets de cette décision.';
+  const generated = {
+    title: 'Counter-Strike 2 annonce un changement compétitif',
+    summary: 'Les organisateurs ont dévoilé les changements avant le tournoi. Les équipes devront adapter leur préparation selon le calendrier annoncé.',
+    content: Array.from({ length: 4 }, () => paragraph).join('\n\n'),
+    review: 'Notre avis : cette annonce est intéressante, mais son impact réel dépendra des résultats et des prochaines informations officielles.',
+    categories: ['FPS'],
+  };
+  const requests = [];
+  process.env.OLLAMA_MODEL = 'qwen2.5:1.5b';
+  process.env.OLLAMA_HOST = 'http://127.0.0.1:11434/';
+  process.env.MISTRAL_API_KEY = 'must-not-be-used';
+  process.env.GEMINI_API_KEY = 'must-not-be-used';
+  global.fetch = async (url, options) => {
+    requests.push({ url, options });
+    return { ok: true, json: async () => ({ message: { content: JSON.stringify(generated) } }) };
+  };
+
+  try {
+    const article = await rewriteArticleWithAI({
+      title: 'Counter-Strike 2 annonce un changement compétitif',
+      description: 'Les organisateurs ont dévoilé les changements avant le tournoi.',
+      url: 'https://news.example.com/cs2',
+    });
+
+    assert.equal(article.review, generated.review);
+    assert.equal(article.content, generated.content);
+    assert.equal(requests.length, 1);
+    assert.equal(requests[0].url, 'http://127.0.0.1:11434/api/chat');
+    assert.equal(JSON.parse(requests[0].options.body).model, 'qwen2.5:1.5b');
+  } finally {
+    global.fetch = previousFetch;
+    for (const name of envNames) {
+      if (previousEnv[name] === undefined) delete process.env[name];
+      else process.env[name] = previousEnv[name];
+    }
+  }
 });
 
 test('le fallback ne sélectionne que des images source valides et distinctes', () => {

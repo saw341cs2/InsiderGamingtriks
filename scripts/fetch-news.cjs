@@ -318,6 +318,45 @@ async function callGemini(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   return null;
 }
 
+async function callOllama(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
+  const model = process.env.OLLAMA_MODEL;
+  if (!model) return null;
+  const host = (process.env.OLLAMA_HOST || 'http://127.0.0.1:11434').replace(/\/+$/, '');
+  let res;
+  try {
+    res = await fetch(`${host}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: prompt },
+        ],
+        format: 'json',
+        stream: false,
+        options: { temperature: 0.4, num_predict: 1400 },
+      }),
+      signal: AbortSignal.timeout(120000),
+    });
+  } catch (error) {
+    console.warn(`   Erreur reseau Ollama (${error.name || 'inconnue'})`);
+    return null;
+  }
+  if (!res.ok) {
+    console.warn(`   Ollama HTTP ${res.status}`);
+    return null;
+  }
+  const data = await res.json();
+  const text = data.message?.content;
+  if (text) {
+    console.log(`   Ollama OK (${model})`);
+    return text;
+  }
+  console.warn(`   Ollama reponse vide (${model})`);
+  return null;
+}
+
 // Secours de traduction : la sortie conserve le format éditorial complet.
 const TRANSLATE_SYSTEM_PROMPT = `Tu es un journaliste gaming pour Insider Gaming Tricks, site français.
 Traduis en français de façon naturelle sans inventer de faits.
@@ -330,10 +369,13 @@ async function rewriteArticleWithAI(article) {
   const prompt = `Réécris cet article en français :
 TITRE : ${article.title || ''}
 DESCRIPTION : ${(article.description || article.content || article.body || '').substring(0, 1500)}`;
-  let raw = (await callMistral(prompt)) || (await callGemini(prompt));
-  let mode = 'reecriture';
+  const localModel = Boolean(process.env.OLLAMA_MODEL);
+  let raw = localModel
+    ? await callOllama(prompt)
+    : (await callMistral(prompt)) || (await callGemini(prompt));
+  let mode = localModel ? 'modele local' : 'reecriture';
 
-  if (!raw) {
+  if (!raw && !localModel) {
     const simplePrompt = `Traduis en français :
 TITRE : ${article.title || ''}
 DESCRIPTION : ${(article.description || article.content || article.body || '').substring(0, 1500)}`;
@@ -837,7 +879,7 @@ async function main() {
   const gaming = selectGamingCandidates(unique);
   console.log(`Articles gaming éligibles: ${gaming.length}`);
 
-  const hasAI = process.env.MISTRAL_API_KEY || process.env.GEMINI_API_KEY;
+  const hasAI = process.env.OLLAMA_MODEL || process.env.MISTRAL_API_KEY || process.env.GEMINI_API_KEY;
   const publicPath = path.join(__dirname, '..', 'public');
   const todayKey = parisDay(new Date());
 
@@ -847,7 +889,11 @@ async function main() {
   const usedUrls = new Set([...yesterdayArticles, ...(archives.articles || [])].map(a => a.url).filter(Boolean));
   const usedImages = new Set(yesterdayArticles.map(a => a.image));
 
-  console.log(hasAI ? 'Reecriture IA en francais...' : 'Pas de cle IA : les news existantes seront conservees.');
+  console.log(process.env.OLLAMA_MODEL
+    ? `Reecriture via le modele local ${process.env.OLLAMA_MODEL}...`
+    : hasAI
+      ? 'Reecriture IA en francais...'
+      : 'Pas de cle IA : les news existantes seront conservees.');
   const todayArticles = await pickArticles(diversify(gaming), MAX_NEWS, usedImages, usedUrls, Boolean(hasAI));
 
   if (!canPublishNews(todayArticles)) {
@@ -862,4 +908,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 1;
 });
 
-module.exports = { isFpsArticle, isFrenchGamingArticle, selectGamingCandidates, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, hasCompleteEditorialArticle, canPublishNews, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };
+module.exports = { isFpsArticle, isFrenchGamingArticle, selectGamingCandidates, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, hasCompleteEditorialArticle, canPublishNews, rewriteArticleWithAI, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };

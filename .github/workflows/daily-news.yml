@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      OLLAMA_MODEL: qwen2.5:1.5b
+      OLLAMA_HOST: http://127.0.0.1:11434
     steps:
       - name: Checkout
         if: env.SKIP != 'true'
@@ -40,11 +42,26 @@ jobs:
           FORCE_PUBLISH: ${{ github.event_name == 'workflow_dispatch' && 'true' || 'false' }}
         run: node scripts/should-publish-news.cjs >> "$GITHUB_OUTPUT"
 
-      - name: Generate news (fetch + rewrite via Mistral AI)
+      - name: Install local AI model
+        if: env.SKIP != 'true' && steps.schedule.outputs.publish == 'true'
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          if ! curl --silent --fail "$OLLAMA_HOST/api/tags" > /dev/null; then
+            nohup ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          fi
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail "$OLLAMA_HOST/api/tags" > /dev/null; then break; fi
+            sleep 2
+          done
+          if ! curl --silent --fail "$OLLAMA_HOST/api/tags" > /dev/null; then
+            cat "$RUNNER_TEMP/ollama.log"
+            exit 1
+          fi
+          ollama pull "$OLLAMA_MODEL"
+
+      - name: Generate news (fetch + rewrite with local AI)
         if: env.SKIP != 'true' && steps.schedule.outputs.publish == 'true'
         env:
-          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GNEWS_API_KEY: ${{ secrets.GNEWS_API_KEY }}
           NEWSDATA_API_KEY: ${{ secrets.NEWSDATA_API_KEY }}
           NEWS_API_KEY: ${{ secrets.NEWS_API_KEY }}
