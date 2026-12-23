@@ -24,42 +24,28 @@ test('selects only the immediately previous calendar day across a year boundary'
   assert.deepEqual(result.olderDays, [older]);
 });
 
-test('sans news du jour ni de la veille, le jour le plus récent remonte en haut de page', async () => {
-  const { selectNewsDays, withLatestDayFallback } = await import('../src/lib/news-display.mjs');
-  const latest = { date: '2026-11-25', articles: ['recente'] };
-  const old = { date: '2026-11-07', articles: ['ancienne'] };
+test('ne remonte pas une archive ancienne dans les actualités du jour', async () => {
+  const { selectNewsDays } = await import('../src/lib/news-display.mjs');
+  const archive = { date: '2026-11-07', articles: ['ancienne'] };
 
-  const selected = selectNewsDays([latest, old], '2026-11-28');
-  const result = withLatestDayFallback(selected);
+  const result = selectNewsDays([archive], '2026-11-28');
 
-  assert.deepEqual(result.todayArticles, ['recente']);
-  assert.equal(result.previousDay, undefined);
-  assert.deepEqual(result.olderDays, [old]);
-});
-
-test("le filet de sécurité ne s'applique pas quand le jour ou la veille existent", async () => {
-  const { withLatestDayFallback } = await import('../src/lib/news-display.mjs');
-
-  const withToday = withLatestDayFallback({
-    todayArticles: ['du jour'],
-    previousDay: undefined,
-    olderDays: [{ date: '2026-11-07', articles: ['ancienne'] }],
-  });
-  assert.deepEqual(withToday.todayArticles, ['du jour']);
-  assert.deepEqual(withToday.olderDays, [{ date: '2026-11-07', articles: ['ancienne'] }]);
-
-  const withPrevious = withLatestDayFallback({
-    todayArticles: [],
-    previousDay: { date: '2026-11-27', articles: ['veille'] },
-    olderDays: [],
-  });
-  assert.equal(withPrevious.previousDay.date, '2026-11-27');
-  assert.deepEqual(withPrevious.todayArticles, []);
-});
-
-test('aucune news du tout : rien à remonter', async () => {
-  const { withLatestDayFallback } = await import('../src/lib/news-display.mjs');
-  const result = withLatestDayFallback({ todayArticles: [], previousDay: undefined, olderDays: [] });
   assert.deepEqual(result.todayArticles, []);
-  assert.deepEqual(result.olderDays, []);
+  assert.equal(result.previousDay, undefined);
+  assert.deepEqual(result.olderDays, [archive]);
+});
+
+test('filtre les articles affichés aux dernières 24 heures', async () => {
+  const { filterArticlesFromLast24Hours } = await import('../src/lib/news-display.mjs');
+  const now = new Date('2026-12-23T05:30:00.000Z');
+  const fresh = { dateTimePub: '2026-12-22T17:30:00.000Z' };
+  const boundary = { dateTimePub: '2026-12-22T05:30:00.000Z' };
+  const stale = { dateTimePub: '2026-12-22T05:29:59.999Z' };
+  const future = { dateTimePub: '2026-12-23T05:30:00.001Z' };
+  const missing = {};
+
+  assert.deepEqual(
+    filterArticlesFromLast24Hours([fresh, boundary, stale, future, missing], now),
+    [fresh, boundary],
+  );
 });

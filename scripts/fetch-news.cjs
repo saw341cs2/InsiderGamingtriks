@@ -7,6 +7,8 @@ const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
 // 3 news du jour + 3 news de la veille = 6 au total.
 const MAX_NEWS = 3;
 const MAX_YESTERDAY = 3;
+const MAX_SOURCE_AGE_MS = 24 * 60 * 60 * 1000;
+const MAX_AI_ATTEMPTS = MAX_NEWS * 2;
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -195,7 +197,8 @@ function hasCompleteEditorialArticle(article) {
 
 function canPublishNews(articles) {
   return Array.isArray(articles)
-    && articles.length === MAX_NEWS
+    && articles.length > 0
+    && articles.length <= MAX_NEWS
     && articles.every(hasCompleteEditorialArticle);
 }
 
@@ -335,9 +338,9 @@ async function callOllama(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
         ],
         format: 'json',
         stream: false,
-        options: { temperature: 0.4, num_predict: 1400 },
+        options: { temperature: 0.4, num_predict: 900 },
       }),
-      signal: AbortSignal.timeout(120000),
+      signal: AbortSignal.timeout(60000),
     });
   } catch (error) {
     console.warn(`   Erreur reseau Ollama (${error.name || 'inconnue'})`);
@@ -681,11 +684,24 @@ function extractRssImage(item) {
   return null;
 }
 
-function parsePublishedAt(value, fallbackDate = new Date()) {
+function filterFreshArticles(articles, now = new Date()) {
+  if (!Array.isArray(articles)) throw new TypeError('La liste des articles doit être un tableau.');
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (!Number.isFinite(nowMs)) throw new TypeError('La date de référence des news est invalide.');
+
+  return articles.filter(article => {
+    const value = article?.publishedAt || article?.dateTimePub;
+    const publishedMs = value ? new Date(value).getTime() : Number.NaN;
+    const ageMs = nowMs - publishedMs;
+    return Number.isFinite(publishedMs) && ageMs >= 0 && ageMs <= MAX_SOURCE_AGE_MS;
+  });
+}
+
+function parsePublishedAt(value) {
   const parsedDate = value ? new Date(value) : null;
   return parsedDate && !Number.isNaN(parsedDate.getTime())
     ? parsedDate.toISOString()
-    : fallbackDate.toISOString();
+    : null;
 }
 
 async function fetchFromRSS() {
@@ -790,12 +806,17 @@ function loadYesterday(publicPath, todayKey) {
 // Choisit les news : FPS, en français, avec UNE image à elle, jamais déjà utilisée.
 async function pickArticles(candidates, limit, usedImages, usedUrls, useAI) {
   const picked = [];
+  let attempts = 0;
   if (!useAI) {
     console.warn('   Aucune IA disponible : les articles existants sont conserves.');
     return picked;
   }
   for (const candidate of candidates) {
     if (picked.length >= limit) break;
+    if (attempts >= MAX_AI_ATTEMPTS) {
+      console.warn(`   Limite de ${MAX_AI_ATTEMPTS} tentatives IA atteinte.`);
+      break;
+    }
     const url = candidate.url || candidate.link;
     if (!url || usedUrls.has(url)) continue;
 
@@ -805,6 +826,7 @@ async function pickArticles(candidates, limit, usedImages, usedUrls, useAI) {
       continue;
     }
 
+    attempts += 1;
     const article = await rewriteArticleWithAI({ ...candidate, image });
     await sleep(800);
     if (!hasCompleteEditorialArticle(article)) {
@@ -862,11 +884,13 @@ async function main() {
   all = [...all, ...(await fetchFromNewsDataIO())];
 
   console.log(`Total brut: ${all.length} articles`);
+  const freshArticles = filterFreshArticles(all);
+  console.log(`Articles publiés dans les dernières 24 h: ${freshArticles.length}`);
 
   // Dédoublonner par URL et par titre normalisé
   const seenUrls = new Set();
   const seenTitles = new Set();
-  const unique = all.filter(a => {
+  const unique = freshArticles.filter(a => {
     const url = a.url || a.link;
     const normalizedTitle = (a.title || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
     if (!url || seenUrls.has(url) || (normalizedTitle && seenTitles.has(normalizedTitle))) return false;
@@ -900,6 +924,9 @@ async function main() {
     console.error(`Lot incomplet : ${todayArticles.length}/${MAX_NEWS} articles complets avec Notre avis. news.json conserve.`);
     return;
   }
+  if (todayArticles.length < MAX_NEWS) {
+    console.warn(`Seulement ${todayArticles.length} news récentes et complètes disponibles aujourd'hui.`);
+  }
   await publish(todayArticles, yesterdayArticles);
 }
 
@@ -908,4 +935,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 1;
 });
 
-module.exports = { isFpsArticle, isFrenchGamingArticle, selectGamingCandidates, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, hasCompleteEditorialArticle, canPublishNews, rewriteArticleWithAI, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };
+module.exports = { isFpsArticle, isFrenchGamingArticle, selectGamingCandidates, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, hasCompleteEditorialArticle, canPublishNews, rewriteArticleWithAI, filterFreshArticles, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };
