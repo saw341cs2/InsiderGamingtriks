@@ -62,6 +62,23 @@ test('complète les candidats FPS avec des actualités gaming francophones perti
   );
 });
 
+test('écarte le matériel et les sujets people liés à un jeu jamais sorti', () => {
+  const hardwareReview = {
+    title: 'TEST Logitech G Pro X3 Superstrike : encore plus fort que la meilleure souris de 2026',
+    description: 'Logitech G étoffe sa gamme avec une nouvelle souris.',
+    publishedAt: '2026-12-23T12:00:00.000Z',
+  };
+  const unrealizedGameStory = {
+    title: "Décès d'une star : un incroyable jeu vidéo avec l'acteur n'a jamais vu le jour",
+    description: 'Le projet de jeu ne sera finalement jamais publié.',
+    publishedAt: '2026-12-23T17:45:00.000Z',
+  };
+
+  assert.equal(isFrenchGamingArticle(hardwareReview.title, hardwareReview.description), false);
+  assert.equal(isFrenchGamingArticle(unrealizedGameStory.title, unrealizedGameStory.description), false);
+  assert.deepEqual(selectGamingCandidates([hardwareReview, unrealizedGameStory]), []);
+});
+
 test('refuse un contenu anglais après réécriture IA', () => {
   assert.equal(isLikelyFrench(
     'Bungie decide their destiny is to do more Destiny after all, pledging to bring back vaulted campaigns. Read more',
@@ -123,6 +140,8 @@ test('publie seulement des articles éditoriaux complets, jusqu’à trois', () 
   assert.equal(hasCompleteEditorialArticle(article), true);
   assert.equal(hasCompleteEditorialArticle({ ...article, content: 'Deux phrases seulement.' }), false);
   assert.equal(hasCompleteEditorialArticle({ ...article, review: '' }), false);
+  assert.equal(hasCompleteEditorialArticle({ ...article, categories: ['MATERIEL'] }), false);
+  assert.equal(hasCompleteEditorialArticle({ ...article, topic: 'MATERIEL' }), false);
   assert.equal(canPublishNews([article, article, article]), true);
   assert.equal(canPublishNews([article, article]), true);
   assert.equal(canPublishNews([article]), true);

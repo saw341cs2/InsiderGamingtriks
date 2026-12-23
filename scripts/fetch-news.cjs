@@ -182,12 +182,21 @@ Réécris l'article source en français, de façon originale, style dynamique ga
 N'invente AUCUN fait : n'utilise que les informations données dans le titre et la description.
 Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
 {"title":"🎯 Titre accrocheur","summary":"Résumé en 2 ou 3 phrases.","content":"Article en au moins 4 paragraphes distincts et 100 mots.","review":"Notre avis argumenté en 1 ou 2 phrases.","categories":["FPS"]}
-Catégories : FPS, COMPETITION, MATERIEL, JOUEURS, JEUX, ESPORT.
+Catégories autorisées : FPS, COMPETITION, JOUEURS, JEUX, ESPORT.
+Refuse les tests de matériel, les sujets cinéma/people et les jeux qui n'ont jamais été publiés. Le sujet doit concerner directement un jeu vidéo existant, ses joueurs ou une compétition.
 N'ajoute aucun fait absent de la source. Distingue clairement l'analyse des faits.
 INTERDIT : copier-coller, phrases anglaises (sauf noms propres).`;
 
+const ALLOWED_NEWS_TOPICS = new Set(['FPS', 'COMPETITION', 'JOUEURS', 'JEUX', 'ESPORT']);
+
 function hasCompleteEditorialArticle(article) {
   if (typeof article?.content !== 'string' || typeof article?.review !== 'string') return false;
+  const categories = [
+    ...(Array.isArray(article.categories) ? article.categories : []),
+    ...(typeof article.topic === 'string' ? [article.topic] : []),
+  ];
+  if (categories.some(category => !ALLOWED_NEWS_TOPICS.has(String(category).toUpperCase()))) return false;
+
   const content = article.content.trim();
   const paragraphs = content.split(/\n\s*\n/).filter(paragraph => paragraph.trim());
   const wordCount = (content.match(/\S+/g) || []).length;
@@ -509,18 +518,40 @@ const EXCLUDE_KEYWORDS = [
   'mlbb', 'mobile legends', 'free fire', 'pubg mobile',
 ];
 
-function isFpsArticle(title, description) {
-  const text = `${title} ${description}`.toLowerCase();
-  if (EXCLUDE_KEYWORDS.some(kw => keywordMatches(text, kw))) return false;
-  return FPS_KEYWORDS.some(kw => keywordMatches(text, kw));
-}
+const HARDWARE_KEYWORDS = [
+  'souris', 'clavier', 'casque', 'écran', 'ecran', 'moniteur', 'gpu', 'cpu',
+  'carte graphique', 'processeur', 'périphérique', 'peripherique', 'hardware',
+  '144hz', '240hz', 'ssd',
+];
 
-// Sujets hors jeu vidéo à écarter du lot gaming général.
 const NON_GAMING_KEYWORDS = [
   'openai', 'chatgpt', 'ai model', 'machine learning', 'iphone', 'android',
   'smartphone', 'film', 'cinéma', 'cinema', 'série', 'serie tv', 'netflix',
   'crypto', 'bitcoin',
 ];
+
+const NON_CURRENT_GAME_KEYWORDS = [
+  'jamais vu le jour', "n'a jamais vu le jour", 'n’a jamais vu le jour',
+  'aurait dû être un jeu', 'aurait du etre un jeu',
+];
+
+function isHardwareArticle(title) {
+  return HARDWARE_KEYWORDS.some(keyword => keywordMatches(String(title || '').toLowerCase(), keyword));
+}
+
+function isOffTopicArticle(title, description) {
+  const text = `${title} ${description || ''}`.toLowerCase();
+  return NON_GAMING_KEYWORDS.some(keyword => keywordMatches(text, keyword))
+    || NON_CURRENT_GAME_KEYWORDS.some(keyword => keywordMatches(text, keyword));
+}
+
+function isFpsArticle(title, description) {
+  const text = `${title} ${description}`.toLowerCase();
+  if (EXCLUDE_KEYWORDS.some(kw => keywordMatches(text, kw))
+    || isHardwareArticle(title)
+    || isOffTopicArticle(title, description)) return false;
+  return FPS_KEYWORDS.some(kw => keywordMatches(text, kw));
+}
 
 const GAMING_KEYWORDS = [
   'jeu', 'jeux', 'gaming', 'gamer', 'console', 'playstation', 'ps5', 'xbox',
@@ -534,7 +565,7 @@ const GAMING_KEYWORDS = [
 // Articles gaming francophones hors FPS : ils complètent le lot si nécessaire.
 function isFrenchGamingArticle(title, description) {
   const text = `${title} ${description || ''}`.toLowerCase();
-  if (NON_GAMING_KEYWORDS.some(kw => keywordMatches(text, kw))) return false;
+  if (isHardwareArticle(title) || isOffTopicArticle(title, description)) return false;
   if (!isLikelyFrench(text)) return false;
   return GAMING_KEYWORDS.some(kw => keywordMatches(text, kw));
 }
@@ -545,6 +576,7 @@ function selectGamingCandidates(articles) {
   for (const article of articles) {
     const title = article.title || '';
     const description = article.description || article.content || '';
+    if (isHardwareArticle(title) || isOffTopicArticle(title, description)) continue;
     if (isFpsArticle(title, description)) {
       fpsArticles.push(article);
     } else if (isFrenchGamingArticle(title, description)) {
