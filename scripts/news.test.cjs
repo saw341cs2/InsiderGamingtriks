@@ -12,6 +12,7 @@ const {
   hasCompleteEditorialArticle,
   canPublishNews,
   rewriteArticleWithAI,
+  filterFreshArticles,
   isRealImage,
   fixImages,
   dedupeImages,
@@ -103,7 +104,7 @@ test('ne devine pas de remplacement et écarte une image répétée', () => {
   assert.equal(duplicate.image, null);
 });
 
-test('ne publie que trois articles éditoriaux complets avec un avis', () => {
+test('publie seulement des articles éditoriaux complets, jusqu’à trois', () => {
   const paragraph = [
     'Cette actualité détaille les changements annoncés pour les joueurs et leurs conséquences immédiates.',
     'La source précise le calendrier, les équipes concernées ainsi que les objectifs affichés par les organisateurs.',
@@ -123,8 +124,26 @@ test('ne publie que trois articles éditoriaux complets avec un avis', () => {
   assert.equal(hasCompleteEditorialArticle({ ...article, content: 'Deux phrases seulement.' }), false);
   assert.equal(hasCompleteEditorialArticle({ ...article, review: '' }), false);
   assert.equal(canPublishNews([article, article, article]), true);
-  assert.equal(canPublishNews([article, article]), false);
+  assert.equal(canPublishNews([article, article]), true);
+  assert.equal(canPublishNews([article]), true);
+  assert.equal(canPublishNews([]), false);
+  assert.equal(canPublishNews([article, article, article, article]), false);
   assert.equal(canPublishNews([article, article, { body: 'Un résumé court.' }]), false);
+});
+
+test('ne garde que les articles datés des dernières 24 heures', () => {
+  const now = new Date('2026-12-23T05:30:00.000Z');
+  const fresh = { url: 'fresh', publishedAt: '2026-12-22T17:30:00.000Z' };
+  const exactlyOneDayOld = { url: 'boundary', dateTimePub: '2026-12-22T05:30:00.000Z' };
+  const stale = { url: 'stale', publishedAt: '2026-12-22T05:29:59.999Z' };
+  const future = { url: 'future', publishedAt: '2026-12-23T05:30:00.001Z' };
+  const invalidDate = { url: 'invalid', publishedAt: 'not a date' };
+  const missingDate = { url: 'missing' };
+
+  assert.deepEqual(
+    filterFreshArticles([fresh, exactlyOneDayOld, stale, future, invalidDate, missingDate], now),
+    [fresh, exactlyOneDayOld],
+  );
 });
 
 test('réécrit avec le modèle local sans appeler les API payantes', async () => {
@@ -193,10 +212,10 @@ test('conserve l’image RSS sans la remplacer par une image différente de la p
   assert.deepEqual(await enrichWithOfficialImages([article]), [article]);
 });
 
-test('une date RSS invalide ne rejette pas tout le flux', () => {
-  const fallbackDate = new Date('2026-11-25T12:00:00.000Z');
-  assert.equal(parsePublishedAt('not a date', fallbackDate), fallbackDate.toISOString());
-  assert.equal(parsePublishedAt('2026-11-24T12:00:00.000Z', fallbackDate), '2026-11-24T12:00:00.000Z');
+test('une date RSS invalide n’est pas transformée en date actuelle', () => {
+  assert.equal(parsePublishedAt('not a date'), null);
+  assert.equal(parsePublishedAt(''), null);
+  assert.equal(parsePublishedAt('2026-11-24T12:00:00.000Z'), '2026-11-24T12:00:00.000Z');
 });
 
 test('un article français de la veille est repris tel quel côté archives', () => {

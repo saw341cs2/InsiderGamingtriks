@@ -3,6 +3,25 @@ function getPreviousDateKey(dateKey) {
   return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10);
 }
 
+const MAX_NEWS_AGE_MS = 24 * 60 * 60 * 1000;
+
+export function filterArticlesFromLast24Hours(articles, now = new Date()) {
+  if (!Array.isArray(articles)) {
+    throw new TypeError('articles doit être un tableau');
+  }
+
+  const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
+  if (!Number.isFinite(nowMs)) {
+    throw new TypeError('now doit être une date valide');
+  }
+
+  return articles.filter(article => {
+    const publishedMs = new Date(article?.dateTimePub).getTime();
+    const ageMs = nowMs - publishedMs;
+    return Number.isFinite(publishedMs) && ageMs >= 0 && ageMs <= MAX_NEWS_AGE_MS;
+  });
+}
+
 export function selectNewsDays(articleDays, todayKey) {
   const previousDateKey = getPreviousDateKey(todayKey);
 
@@ -11,16 +30,4 @@ export function selectNewsDays(articleDays, todayKey) {
     previousDay: articleDays.find(({ date }) => date === previousDateKey),
     olderDays: articleDays.filter(({ date }) => date !== todayKey && date !== previousDateKey),
   };
-}
-
-// Filet de sécurité : si ni le jour même ni la veille n'ont de news (par exemple
-// une publication manquée), on remonte le jour le plus récent disponible en
-// haut de page pour ne jamais afficher une rubrique vide. Le jour remonté
-// n'est jamais présenté comme "veille", il garde sa vraie date sur les cartes.
-export function withLatestDayFallback({ todayArticles, previousDay, olderDays }) {
-  if (todayArticles.length > 0 || previousDay || olderDays.length === 0) {
-    return { todayArticles, previousDay, olderDays };
-  }
-  const [latest, ...rest] = olderDays;
-  return { todayArticles: latest.articles, previousDay: undefined, olderDays: rest };
 }

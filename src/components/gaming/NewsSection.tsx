@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import NewsArticleImage from './NewsArticleImage';
-import { selectNewsDays, withLatestDayFallback } from '@/lib/news-display.mjs';
+import { filterArticlesFromLast24Hours, selectNewsDays } from '@/lib/news-display.mjs';
 
 type NewsArticle = {
   title: string;
@@ -167,12 +167,10 @@ const NewsSection: React.FC = () => {
 
   useEffect(() => { loadNews(); }, []);
 
-  const todayKey = getParisDateKey(new Date());
-  // Filet de sécurité : publication manquée => le jour le plus récent
-  // disponible remonte en haut de page au lieu d'une rubrique vide.
-  const { todayArticles: articlesForToday, previousDay, olderDays } =
-    withLatestDayFallback(selectNewsDays(articleDays, todayKey));
-  const todayArticles = articlesForToday.slice(0, 3);
+  const now = new Date();
+  const todayKey = getParisDateKey(now);
+  const { todayArticles: articlesForToday, previousDay, olderDays } = selectNewsDays(articleDays, todayKey);
+  const todayArticles = filterArticlesFromLast24Hours(articlesForToday, now).slice(0, 3);
   const previousArticles = (previousDay?.articles || []).slice(0, 3);
   const totalPages = 1 + Math.ceil(olderDays.length / 2);
   const archiveArticles = olderDays.slice((page - 2) * 2, (page - 1) * 2).flatMap(day => day.articles);
@@ -218,6 +216,9 @@ const NewsSection: React.FC = () => {
                 <ArticleCard key={article.url + index} article={article} index={index} onClick={handleArticleClick} />
               ))}
             </div>
+            {todayArticles.length === 0 && (
+              <p className="py-8 text-center text-gray-400">Aucune actualité récente disponible pour le moment.</p>
+            )}
             {previousArticles.length > 0 && (
               <>
                 <Divider label={previousLabel} />
