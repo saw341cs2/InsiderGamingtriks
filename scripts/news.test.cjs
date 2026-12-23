@@ -9,10 +9,11 @@ const {
   isFpsArticle,
   selectGamingCandidates,
   isLikelyFrench,
+  hasCompleteEditorialArticle,
+  canPublishNews,
   isRealImage,
   fixImages,
   dedupeImages,
-  prepareArticlesWithoutAI,
   prepareFrenchGamingArticles,
   selectImageBackedArticles,
   enrichWithOfficialImages,
@@ -101,62 +102,28 @@ test('ne devine pas de remplacement et écarte une image répétée', () => {
   assert.equal(duplicate.image, null);
 });
 
-test('sans clé IA, publie les articles français avec leur image de source', () => {
-  const image = 'https://media.example.com/articles/cs2-update.jpg';
-  const articles = prepareArticlesWithoutAI([
-    {
-      title: 'Counter-Strike 2 reçoit une mise à jour',
-      description: 'Valve annonce une mise à jour qui concerne les joueurs et les équipes de la scène compétitive.',
-      url: 'https://news.example.com/cs2-update',
-      image,
-      source: 'News source',
-    },
-    {
-      title: 'Counter-Strike gets a major update',
-      description: 'The latest update changes the competitive scene for players.',
-      url: 'https://news.example.com/cs2-update-en',
-      image: 'https://media.example.com/articles/cs2-update-en.jpg',
-      source: 'English source',
-    },
-  ]);
+test('ne publie que trois articles éditoriaux complets avec un avis', () => {
+  const paragraph = [
+    'Cette actualité détaille les changements annoncés pour les joueurs et leurs conséquences immédiates.',
+    'La source précise le calendrier, les équipes concernées ainsi que les objectifs affichés par les organisateurs.',
+    'Pour comprendre l’enjeu, il faut replacer cette annonce dans le contexte compétitif du jeu.',
+    'Les informations disponibles éclairent les décisions prises et les éléments qui restent encore à confirmer.',
+    'Les joueurs pourront observer ces changements lors des prochaines rencontres et comparer les effets aux attentes initiales.',
+    'Cette lecture reste une analyse des faits communiqués, sans présumer du résultat.',
+    'La suite dépendra des annonces officielles et des réactions sur le terrain.',
+    'Les données à venir permettront de préciser les conséquences concrètes et de vérifier si les premières tendances se confirment.',
+  ].join(' ');
+  const article = {
+    content: Array.from({ length: 4 }, (_, index) => `${paragraph} (${index + 1})`).join('\n\n'),
+    review: 'Notre avis : cette annonce mérite d’être suivie, mais son impact devra être confirmé par les prochaines informations officielles.',
+  };
 
-  assert.equal(articles.length, 1);
-  assert.equal(articles[0].url, 'https://news.example.com/cs2-update');
-  assert.equal(articles[0].image, image);
-  assert.equal(articles[0].originalSource, 'News source');
-  assert.deepEqual(prepareArticlesWithoutAI([
-    {
-      title: 'Counter-Strike 2 reçoit une mise à jour',
-      description: 'Valve annonce une mise à jour qui concerne les joueurs et les équipes de la scène compétitive.',
-      url: 'https://news.example.com/cs2-update',
-      image,
-      source: 'News source',
-    },
-  ], articles), []);
-});
-
-test('ne publie jamais un article source en anglais, même sans IA', () => {
-  assert.deepEqual(prepareArticlesWithoutAI([
-    {
-      title: 'Counter-Strike update shakes up the competitive scene',
-      description: 'Valve reveals a major change for players before the next tournament.',
-      url: 'https://news.example.com/cs2-update',
-      image: 'https://media.example.com/articles/cs2-update.jpg',
-      source: 'News source',
-    },
-  ]), []);
-});
-
-test('fallback rejette les articles non FPS dont seule la description mentionne un FPS', () => {
-  assert.deepEqual(prepareArticlesWithoutAI([
-    {
-      title: 'Avengers: Doomsday révèle ses prochaines scènes',
-      description: 'Un ancien développeur de Destiny 2 a commenté le film.',
-      url: 'https://news.example.com/avengers-movie',
-      image: 'https://media.example.com/articles/avengers.jpg',
-      source: 'News source',
-    },
-  ]), []);
+  assert.equal(hasCompleteEditorialArticle(article), true);
+  assert.equal(hasCompleteEditorialArticle({ ...article, content: 'Deux phrases seulement.' }), false);
+  assert.equal(hasCompleteEditorialArticle({ ...article, review: '' }), false);
+  assert.equal(canPublishNews([article, article, article]), true);
+  assert.equal(canPublishNews([article, article]), false);
+  assert.equal(canPublishNews([article, article, { body: 'Un résumé court.' }]), false);
 });
 
 test('le fallback ne sélectionne que des images source valides et distinctes', () => {

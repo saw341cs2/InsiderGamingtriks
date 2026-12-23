@@ -179,9 +179,25 @@ const AI_SYSTEM_PROMPT = `Tu es un journaliste gaming pour Insider Gaming Tricks
 Réécris l'article source en français, de façon originale, style dynamique gaming.
 N'invente AUCUN fait : n'utilise que les informations données dans le titre et la description.
 Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
-{"title":"🎯 Titre accrocheur","summary":"1 phrase.","content":"4 paragraphes.","review":"Notre avis.","categories":["FPS"]}
+{"title":"🎯 Titre accrocheur","summary":"Résumé en 2 ou 3 phrases.","content":"Article en au moins 4 paragraphes distincts et 100 mots.","review":"Notre avis argumenté en 1 ou 2 phrases.","categories":["FPS"]}
 Catégories : FPS, COMPETITION, MATERIEL, JOUEURS, JEUX, ESPORT.
+N'ajoute aucun fait absent de la source. Distingue clairement l'analyse des faits.
 INTERDIT : copier-coller, phrases anglaises (sauf noms propres).`;
+
+function hasCompleteEditorialArticle(article) {
+  if (typeof article?.content !== 'string' || typeof article?.review !== 'string') return false;
+  const content = article.content.trim();
+  const paragraphs = content.split(/\n\s*\n/).filter(paragraph => paragraph.trim());
+  const wordCount = (content.match(/\S+/g) || []).length;
+  const reviewWordCount = (article.review.trim().match(/\S+/g) || []).length;
+  return paragraphs.length >= 4 && wordCount >= 100 && reviewWordCount >= 8;
+}
+
+function canPublishNews(articles) {
+  return Array.isArray(articles)
+    && articles.length === MAX_NEWS
+    && articles.every(hasCompleteEditorialArticle);
+}
 
 function parseAIJson(text) {
   if (!text) return null;
@@ -302,24 +318,25 @@ async function callGemini(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
   return null;
 }
 
-// Tentative de secours : traduction simple (titre + résumé).
+// Secours de traduction : la sortie conserve le format éditorial complet.
 const TRANSLATE_SYSTEM_PROMPT = `Tu es un journaliste gaming pour Insider Gaming Tricks, site français.
-Traduis en français, de façon naturelle et concise.
+Traduis en français de façon naturelle sans inventer de faits.
 Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
-{"title":"titre traduit","summary":"2 phrases en français résumant l'actualité."}
-INTERDIT : anglais (sauf noms propres), invention d'informations.`;
+{"title":"titre traduit","summary":"Résumé en 2 ou 3 phrases.","content":"Article en au moins 4 paragraphes distincts et 100 mots.","review":"Notre avis argumenté en 1 ou 2 phrases.","categories":["FPS"]}
+N'ajoute aucun fait absent de la source. Distingue clairement l'analyse des faits.
+INTERDIT : anglais (sauf noms propres).`;
 
 async function rewriteArticleWithAI(article) {
   const prompt = `Réécris cet article en français :
 TITRE : ${article.title || ''}
-DESCRIPTION : ${(article.description || article.body || '').substring(0, 500)}`;
+DESCRIPTION : ${(article.description || article.content || article.body || '').substring(0, 1500)}`;
   let raw = (await callMistral(prompt)) || (await callGemini(prompt));
   let mode = 'reecriture';
 
   if (!raw) {
     const simplePrompt = `Traduis en français :
 TITRE : ${article.title || ''}
-DESCRIPTION : ${(article.description || article.body || '').substring(0, 500)}`;
+DESCRIPTION : ${(article.description || article.content || article.body || '').substring(0, 1500)}`;
     raw = (await callMistral(simplePrompt, TRANSLATE_SYSTEM_PROMPT)) || (await callGemini(simplePrompt, TRANSLATE_SYSTEM_PROMPT));
     mode = 'traduction simple';
   }
@@ -329,8 +346,8 @@ DESCRIPTION : ${(article.description || article.body || '').substring(0, 500)}`;
   }
   const parsed = parseAIJson(raw);
   const rewrittenText = `${parsed?.title || ''} ${parsed?.summary || ''} ${parsed?.content || ''}`;
-  if (!parsed?.title || !parsed?.summary) {
-    console.warn(`   Reponse IA inexploitable (${mode}) : ${String(raw).slice(0, 150)}`);
+  if (!parsed?.title || !parsed?.summary || !hasCompleteEditorialArticle(parsed)) {
+    console.warn(`   Article IA incomplet (${mode}), titre : ${String(article.title || '').substring(0, 80)}`);
     return null;
   }
   if (!isLikelyFrench(rewrittenText)) {
@@ -342,8 +359,8 @@ DESCRIPTION : ${(article.description || article.body || '').substring(0, 500)}`;
   return {
     title: parsed.title,
     summary: parsed.summary || '',
-    content: parsed.content || '',
-    review: parsed.review || '',
+    content: parsed.content.trim(),
+    review: parsed.review.trim(),
     categories: cats,
     topic,
     url: article.url || '#',
@@ -515,29 +532,6 @@ function diversify(articles) {
     picked.push(article);
   }
   return [...picked, ...rest];
-}
-
-// Sans IA, on ne publie que des articles déjà en français, jamais d'anglais.
-function prepareArticlesWithoutAI(
-  articles,
-  existingArticles = [],
-  { excludeUrls = [] } = {},
-) {
-  const existingUrls = new Set([
-    ...existingArticles.map(article => article.url || article.link),
-    ...excludeUrls,
-  ].filter(Boolean));
-  const eligibleArticles = articles.filter(article =>
-    !existingUrls.has(article.url || article.link) &&
-      isFpsArticle(article.title || '', '') &&
-      isLikelyFrench(`${article.title || ''} ${article.description || article.content || ''}`),
-  );
-  return diversify(eligibleArticles)
-    .slice(0, Math.max(0, MAX_NEWS - existingArticles.length))
-    .map(article => transformArticle(
-      article,
-      categorizeArticle(article.title || '', article.description || article.content || ''),
-    ));
 }
 
 function prepareFrenchGamingArticles(articles, existingArticles = [], limit = MAX_NEWS) {
@@ -754,6 +748,10 @@ function loadYesterday(publicPath, todayKey) {
 // Choisit les news : FPS, en français, avec UNE image à elle, jamais déjà utilisée.
 async function pickArticles(candidates, limit, usedImages, usedUrls, useAI) {
   const picked = [];
+  if (!useAI) {
+    console.warn('   Aucune IA disponible : les articles existants sont conserves.');
+    return picked;
+  }
   for (const candidate of candidates) {
     if (picked.length >= limit) break;
     const url = candidate.url || candidate.link;
@@ -765,17 +763,10 @@ async function pickArticles(candidates, limit, usedImages, usedUrls, useAI) {
       continue;
     }
 
-    const rawText = `${candidate.title || ''} ${candidate.description || candidate.content || ''}`;
-    let article = null;
-    if (useAI) {
-      article = await rewriteArticleWithAI({ ...candidate, image });
-      await sleep(800);
-    }
-    if (!article && isLikelyFrench(rawText)) {
-      article = transformArticle({ ...candidate, image }, categorizeArticle(candidate.title || '', candidate.description || ''));
-    }
-    if (!article) {
-      console.log(`   Pas de version francaise fiable, news ignoree : ${String(candidate.title || '').substring(0, 50)}`);
+    const article = await rewriteArticleWithAI({ ...candidate, image });
+    await sleep(800);
+    if (!hasCompleteEditorialArticle(article)) {
+      console.log(`   Article complet avec Notre avis indisponible, news ignoree : ${String(candidate.title || '').substring(0, 50)}`);
       continue;
     }
 
@@ -856,15 +847,12 @@ async function main() {
   const usedUrls = new Set([...yesterdayArticles, ...(archives.articles || [])].map(a => a.url).filter(Boolean));
   const usedImages = new Set(yesterdayArticles.map(a => a.image));
 
-  console.log(hasAI ? 'Reecriture IA en francais...' : 'Pas de cle IA : seules les sources deja en francais seront publiees.');
+  console.log(hasAI ? 'Reecriture IA en francais...' : 'Pas de cle IA : les news existantes seront conservees.');
   const todayArticles = await pickArticles(diversify(gaming), MAX_NEWS, usedImages, usedUrls, Boolean(hasAI));
 
-  if (todayArticles.length === 0) {
-    console.error('Aucune news FPS avec image fiable : news.json conserve.');
+  if (!canPublishNews(todayArticles)) {
+    console.error(`Lot incomplet : ${todayArticles.length}/${MAX_NEWS} articles complets avec Notre avis. news.json conserve.`);
     return;
-  }
-  if (todayArticles.length < MAX_NEWS) {
-    console.warn(`Seulement ${todayArticles.length} news FPS valides aujourd'hui.`);
   }
   await publish(todayArticles, yesterdayArticles);
 }
@@ -874,4 +862,4 @@ if (require.main === module) main().catch(error => {
   process.exitCode = 1;
 });
 
-module.exports = { isFpsArticle, isFrenchGamingArticle, selectGamingCandidates, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, prepareArticlesWithoutAI, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };
+module.exports = { isFpsArticle, isFrenchGamingArticle, selectGamingCandidates, isLikelyFrench, keywordMatches, categorizeArticle, transformArticle, hasCompleteEditorialArticle, canPublishNews, prepareFrenchGamingArticles, selectImageBackedArticles, isRealImage, fixImages, dedupeImages, diversify, extractOgImage, enrichWithOfficialImages, removeBrokenImages, applyOfficialImages, parsePublishedAt, decodeHTMLEntities };
