@@ -1,0 +1,48 @@
+{
+  "videos": [
+    {
+      "id": 0,
+      "title": "Video Short - InsiderGamingTricks",
+      "game": "PC",
+      "topic": "FPS",
+      "duration": "",
+      "youtubeId": "",
+      "thumbnail": "",
+      "views": "0",
+      "likes": "0",
+      "date": "Aujourd'hui",
+      "youtubeUrl": "",
+      "featured": false,
+      "localVideoPath": "videos/video-short.mp4"
+    },
+    {
+      "id": 1,
+      "title": "ESL Pro League : Analyse tactique des meilleures équipes",
+      "game": "CS2",
+      "topic": "COMPETITION",
+      "duration": "28:00",
+      "youtubeId": "ScNTWbKMZX4",
+      "thumbnail": "https://images.unsplash.com/photo-1633545495735-25df17fb9f31?w=640&h=360&fit=crop",
+      "views": "445K",
+      "likes": "27K",
+      "date": "Aujourd'hui",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ScNTWbKMZX4",
+      "featured": true
+    },
+    {
+      "id": 2,
+      "title": "Valorant Champions 2026 : Preview et favoris",
+      "game": "Valorant",
+      "topic": "COMPETITION",
+      "duration": "24:30",
+      "youtubeId": "ScNTWbKMZX4",
+      "thumbnail": "https://images.unsplash.com/photo-1542751110-97427bbecf20?w=640&h=360&fit=crop",
+      "views": "389K",
+      "likes": "22K",
+      "date": "Aujourd'hui",
+      "youtubeUrl": "https://www.youtube.com/watch?v=ScNTWbKMZX4",
+      "featured": false
+    }
+  ],
+  "generatedAt": "2026-12-26T10:31:34.978Z"
+}
