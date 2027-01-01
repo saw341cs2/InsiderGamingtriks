@@ -606,24 +606,23 @@ function isFrenchGamingArticle(title, description) {
   return GAMING_KEYWORDS.some(kw => keywordMatches(text, kw));
 }
 
+// Le site est consacré aux FPS : on ne retient QUE les articles FPS
+// (Counter-Strike, Call of Duty, Battlefield, Valorant, Apex, Warzone…).
+// Les autres jeux gaming (Nintendo, Disney, GTA, etc.) sont écartés.
 function selectGamingCandidates(articles) {
   const fpsArticles = [];
-  const otherGamingArticles = [];
   for (const article of articles) {
     const title = article.title || '';
     const description = article.description || article.content || '';
     if (isHardwareArticle(title) || isOffTopicArticle(title, description)) continue;
     if (isFpsArticle(title, description)) {
       fpsArticles.push(article);
-    } else if (isFrenchGamingArticle(title, description)) {
-      otherGamingArticles.push(article);
     }
   }
   const newestFirst = (a, b) =>
     new Date(b.publishedAt || b.dateTimePub || 0) - new Date(a.publishedAt || a.dateTimePub || 0);
   fpsArticles.sort(newestFirst);
-  otherGamingArticles.sort(newestFirst);
-  return [...fpsArticles, ...otherGamingArticles];
+  return fpsArticles;
 }
 
 // Sujet d'une news, pour ne pas publier 3 news sur le même jeu d'affilée

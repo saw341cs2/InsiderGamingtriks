@@ -57,9 +57,10 @@ test('complète les candidats FPS avec des actualités gaming francophones perti
     publishedAt: '2026-12-22T11:00:00.000Z',
   };
 
+  // Seuls les articles FPS sont retenus ; le gaming général est écarté.
   assert.deepEqual(
     selectGamingCandidates([generalGaming, unrelated, firstFps, secondFps]),
-    [secondFps, firstFps, generalGaming],
+    [secondFps, firstFps],
   );
 });
 
