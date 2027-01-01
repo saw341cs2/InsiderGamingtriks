@@ -178,7 +178,7 @@ test('réécrit avec le modèle local sans appeler les API payantes', async () =
     categories: ['FPS'],
   };
   const requests = [];
-  process.env.OLLAMA_MODEL = 'qwen2.5:1.5b';
+  process.env.OLLAMA_MODEL = 'qwen2.5:3b';
   process.env.OLLAMA_HOST = 'http://127.0.0.1:11434/';
   process.env.MISTRAL_API_KEY = 'must-not-be-used';
   process.env.GEMINI_API_KEY = 'must-not-be-used';
@@ -198,7 +198,9 @@ test('réécrit avec le modèle local sans appeler les API payantes', async () =
     assert.equal(article.content, generated.content);
     assert.equal(requests.length, 1);
     assert.equal(requests[0].url, 'http://127.0.0.1:11434/api/chat');
-    assert.equal(JSON.parse(requests[0].options.body).model, 'qwen2.5:1.5b');
+    const requestBody = JSON.parse(requests[0].options.body);
+    assert.equal(requestBody.model, 'qwen2.5:3b');
+    assert.equal(requestBody.options.num_predict, 1400);
   } finally {
     global.fetch = previousFetch;
     for (const name of envNames) {
