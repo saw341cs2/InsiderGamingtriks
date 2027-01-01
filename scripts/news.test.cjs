@@ -169,6 +169,13 @@ test('ne garde que les articles datés des dernières 24 heures', () => {
     filterFreshArticles([fresh, exactlyOneDayOld, stale, future, invalidDate, missingDate], now),
     [fresh, exactlyOneDayOld],
   );
+  // Avec une fenêtre élargie (7 jours), un article de 3 jours est accepté.
+  const threeDaysOld = { url: 'old-but-recent', publishedAt: new Date(now.getTime() - 3 * 86400000).toISOString() };
+  assert.deepEqual(
+    filterFreshArticles([threeDaysOld], now, 7 * 86400000),
+    [threeDaysOld],
+  );
+  assert.deepEqual(filterFreshArticles([threeDaysOld], now), []);
 });
 
 test('réécrit avec le modèle local sans appeler les API payantes', async () => {

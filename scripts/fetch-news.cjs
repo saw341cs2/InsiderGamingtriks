@@ -751,7 +751,7 @@ function extractRssImage(item) {
   return null;
 }
 
-function filterFreshArticles(articles, now = new Date()) {
+function filterFreshArticles(articles, now = new Date(), maxAgeMs = MAX_SOURCE_AGE_MS) {
   if (!Array.isArray(articles)) throw new TypeError('La liste des articles doit être un tableau.');
   const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
   if (!Number.isFinite(nowMs)) throw new TypeError('La date de référence des news est invalide.');
@@ -760,7 +760,7 @@ function filterFreshArticles(articles, now = new Date()) {
     const value = article?.publishedAt || article?.dateTimePub;
     const publishedMs = value ? new Date(value).getTime() : Number.NaN;
     const ageMs = nowMs - publishedMs;
-    return Number.isFinite(publishedMs) && ageMs >= 0 && ageMs <= MAX_SOURCE_AGE_MS;
+    return Number.isFinite(publishedMs) && ageMs >= 0 && ageMs <= maxAgeMs;
   });
 }
 
@@ -780,6 +780,10 @@ async function fetchFromRSS() {
     'https://www.gameblog.fr/rss',
     'https://www.gamergen.com/rss',
     'https://www.journaldugeek.com/feed/',
+    // Sources spécialisées FPS / esport : assurent un flux régulier
+    // d'articles Counter-Strike, Valorant, Overwatch, Rainbow Six…
+    'https://www.ginx.tv/en/rss',
+    'https://www.gamekult.com/feed.xml',
     'https://www.vlr.gg/rss',
     'https://dotesports.com/feed',
     'https://www.rockpapershotgun.com/feed',
@@ -951,8 +955,19 @@ async function main() {
   all = [...all, ...(await fetchFromNewsDataIO())];
 
   console.log(`Total brut: ${all.length} articles`);
-  const freshArticles = filterFreshArticles(all);
+  let freshArticles = filterFreshArticles(all);
   console.log(`Articles publiés dans les dernières 24 h: ${freshArticles.length}`);
+
+  // Si les 24h ne donnent pas assez d'articles FPS (jours creux, fêtes...),
+  // on élargit progressivement la fenêtre : 72 h puis 7 jours.
+  if (selectGamingCandidates(freshArticles).length < MAX_NEWS) {
+    for (const days of [3, 7]) {
+      const extended = filterFreshArticles(all, new Date(), days * 24 * 60 * 60 * 1000);
+      console.log(`Fenêtre élargie à ${days} jours : ${extended.length} articles récents.`);
+      if (extended.length > freshArticles.length) freshArticles = extended;
+      if (selectGamingCandidates(freshArticles).length >= MAX_NEWS) break;
+    }
+  }
 
   // Dédoublonner par URL et par titre normalisé
   const seenUrls = new Set();
@@ -966,9 +981,9 @@ async function main() {
     return true;
   });
 
-  // Les FPS restent prioritaires, les autres sujets gaming complètent le lot.
+  // Sélection FPS uniquement (le site est dédié aux FPS).
   const gaming = selectGamingCandidates(unique);
-  console.log(`Articles gaming éligibles: ${gaming.length}`);
+  console.log(`Articles FPS éligibles: ${gaming.length}`);
 
   const hasAI = process.env.OLLAMA_MODEL || process.env.MISTRAL_API_KEY || process.env.GEMINI_API_KEY;
   const publicPath = path.join(__dirname, '..', 'public');
