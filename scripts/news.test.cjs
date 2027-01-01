@@ -7,6 +7,7 @@ const { execFileSync } = require('node:child_process');
 
 const {
   isFpsArticle,
+  isFrenchGamingArticle,
   selectGamingCandidates,
   isLikelyFrench,
   hasCompleteEditorialArticle,
@@ -138,6 +139,8 @@ test('publie seulement des articles éditoriaux complets, jusqu’à trois', () 
   };
 
   assert.equal(hasCompleteEditorialArticle(article), true);
+  // Les modèles d'IA séparent souvent les paragraphes par un simple \n.
+  assert.equal(hasCompleteEditorialArticle({ ...article, content: article.content.replace(/\n\n/g, '\n') }), true);
   assert.equal(hasCompleteEditorialArticle({ ...article, content: 'Deux phrases seulement.' }), false);
   assert.equal(hasCompleteEditorialArticle({ ...article, review: '' }), false);
   assert.equal(hasCompleteEditorialArticle({ ...article, categories: ['MATERIEL'] }), false);

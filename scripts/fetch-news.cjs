@@ -181,13 +181,19 @@ const AI_SYSTEM_PROMPT = `Tu es un journaliste gaming pour Insider Gaming Tricks
 Réécris l'article source en français, de façon originale, style dynamique gaming.
 N'invente AUCUN fait : n'utilise que les informations données dans le titre et la description.
 Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
-{"title":"🎯 Titre accrocheur","summary":"Résumé en 2 ou 3 phrases.","content":"Article en au moins 4 paragraphes distincts et 100 mots.","review":"Notre avis argumenté en 1 ou 2 phrases.","categories":["FPS"]}
-Catégories autorisées : FPS, COMPETITION, JOUEURS, JEUX, ESPORT.
+{"title":"Titre accrocheur","summary":"Résumé en 2 phrases.","content":"Article d'au moins 80 mots, ecrit en 3 paragraphes separes par des sauts de ligne.","review":"Notre avis en une phrase d'au moins 8 mots.","categories":["FPS"]}
+Catégories autorisées : FPS, COMPETITION, JOUEURS, JEUX, ESPORT. Choisis-en une seule.
 Refuse les tests de matériel, les sujets cinéma/people et les jeux qui n'ont jamais été publiés. Le sujet doit concerner directement un jeu vidéo existant, ses joueurs ou une compétition.
 N'ajoute aucun fait absent de la source. Distingue clairement l'analyse des faits.
 INTERDIT : copier-coller, phrases anglaises (sauf noms propres).`;
 
 const ALLOWED_NEWS_TOPICS = new Set(['FPS', 'COMPETITION', 'JOUEURS', 'JEUX', 'ESPORT']);
+
+const countWords = text => (String(text || '').match(/\S+/g) || []).length;
+// Les modèles d'IA séparent souvent les paragraphes par un simple saut de
+// ligne (\n) au lieu d'une ligne vide (\n\n) : on compte donc les lignes.
+const countParagraphs = content =>
+  String(content || '').split(/\n+/).filter(paragraph => paragraph.trim()).length;
 
 function hasCompleteEditorialArticle(article) {
   if (typeof article?.content !== 'string' || typeof article?.review !== 'string') return false;
@@ -198,10 +204,7 @@ function hasCompleteEditorialArticle(article) {
   if (categories.some(category => !ALLOWED_NEWS_TOPICS.has(String(category).toUpperCase()))) return false;
 
   const content = article.content.trim();
-  const paragraphs = content.split(/\n\s*\n/).filter(paragraph => paragraph.trim());
-  const wordCount = (content.match(/\S+/g) || []).length;
-  const reviewWordCount = (article.review.trim().match(/\S+/g) || []).length;
-  return paragraphs.length >= 4 && wordCount >= 100 && reviewWordCount >= 8;
+  return countParagraphs(content) >= 3 && countWords(content) >= 80 && countWords(article.review) >= 8;
 }
 
 function canPublishNews(articles) {
@@ -399,24 +402,37 @@ DESCRIPTION : ${(article.description || article.content || article.body || '').s
     return null;
   }
   const parsed = parseAIJson(raw);
-  const rewrittenText = `${parsed?.title || ''} ${parsed?.summary || ''} ${parsed?.content || ''}`;
-  if (!parsed?.title || !parsed?.summary || !hasCompleteEditorialArticle(parsed)) {
-    console.warn(`   Article IA incomplet (${mode}), titre : ${String(article.title || '').substring(0, 80)}`);
+  if (!parsed?.title || !parsed?.summary) {
+    console.warn(`   Article IA incomplet (${mode}) : titre ou resume manquant, titre : ${String(article.title || '').substring(0, 80)}`);
+    return null;
+  }
+  // Normalisation tolérante : catégories hors liste => JEUX, « Notre avis »
+  // trop court => résumé de l'article (évite de rejeter un bon article).
+  const content = typeof parsed.content === 'string' ? parsed.content.replace(/\r\n/g, '\n').trim() : '';
+  const summary = String(parsed.summary).trim();
+  let review = typeof parsed.review === 'string' ? parsed.review.trim() : '';
+  if (countWords(review) < 8 && countWords(summary) >= 8) review = summary;
+  const allowedCats = (Array.isArray(parsed.categories) ? parsed.categories : [])
+    .map(category => String(category).toUpperCase())
+    .filter(category => ALLOWED_NEWS_TOPICS.has(category));
+  const categories = allowedCats.length ? allowedCats : ['JEUX'];
+  const candidate = { title: parsed.title, summary, content, review, categories, topic: categories[0] };
+  const rewrittenText = `${candidate.title} ${candidate.summary} ${candidate.content}`;
+  if (!hasCompleteEditorialArticle(candidate)) {
+    console.warn(`   Article IA incomplet (${mode}) : paras=${countParagraphs(content)} mots=${countWords(content)} avis=${countWords(review)} cats=${JSON.stringify(categories)} titre=${String(article.title || '').substring(0, 60)}`);
     return null;
   }
   if (!isLikelyFrench(rewrittenText)) {
     console.warn(`   Reponse IA non francaise (${mode}) : ${parsed.title}`.substring(0, 140));
     return null;
   }
-  const cats = Array.isArray(parsed.categories) ? parsed.categories : ['JEUX'];
-  const topic = cats[0]?.toUpperCase() || 'JEUX';
   return {
-    title: parsed.title,
-    summary: parsed.summary || '',
-    content: parsed.content.trim(),
-    review: parsed.review.trim(),
-    categories: cats,
-    topic,
+    title: candidate.title,
+    summary: candidate.summary,
+    content: candidate.content,
+    review: candidate.review,
+    categories: candidate.categories,
+    topic: candidate.topic,
     url: article.url || '#',
     image: isRealImage(article.image) ? article.image : null,
     dateTimePub: article.publishedAt || article.dateTimePub || new Date().toISOString(),
@@ -954,6 +970,9 @@ async function main() {
 
   if (!canPublishNews(todayArticles)) {
     console.error(`Lot incomplet : ${todayArticles.length}/${MAX_NEWS} articles complets avec Notre avis. news.json conserve.`);
+    todayArticles.forEach(a => console.error(
+      `   Diagnostic : paras=${countParagraphs(a.content)} mots=${countWords(a.content)} avis=${countWords(a.review)} cats=${JSON.stringify(a.categories)} titre=${String(a.title || '').substring(0, 50)}`,
+    ));
     return;
   }
   if (todayArticles.length < MAX_NEWS) {

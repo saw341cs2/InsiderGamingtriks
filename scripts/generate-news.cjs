@@ -343,10 +343,6 @@ function saveNews(data) {
     console.log(`✅ Saved to: ${target}`);
   }
 }
-  if (process.env.ALLOW_FAKE_NEWS !== 'true') {
-    console.error('generate-news.cjs : contenu fictif desactive.');
-    process.exit(0);
-  }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 function parisDay(value) {
@@ -457,6 +453,8 @@ async function publish(todayArticles, yesterdayArticles = []) {
   today.forEach((a, i) => console.log(`Aujourd'hui ${i + 1}. [${a.topic}] ${a.title.substring(0, 60)}`));
   yesterday.forEach((a, i) => console.log(`Hier ${i + 1}. ${String(a.title).substring(0, 60)}`));
 }
+
+async function main() {
   console.log('📰 Generating daily gaming news...');
   try {
     const newsData = generateNews();
@@ -471,11 +469,11 @@ async function publish(todayArticles, yesterdayArticles = []) {
 }
 
 if (require.main === module) {
-  main();
-}
   if (process.env.ALLOW_FAKE_NEWS !== 'true') {
     console.error('generate-news.cjs : contenu fictif desactive.');
     process.exit(0);
   }
+  main();
+}
 
 module.exports = { articlesPool, generateNews, buildFallbackContent, buildFallbackReview, main };
