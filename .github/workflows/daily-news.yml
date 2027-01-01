@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-      OLLAMA_MODEL: qwen2.5:3b
+      OLLAMA_MODEL: qwen2.5:7b
       OLLAMA_HOST: http://127.0.0.1:11434
     steps:
       - name: Checkout
