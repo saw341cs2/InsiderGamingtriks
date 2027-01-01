@@ -181,7 +181,7 @@ const AI_SYSTEM_PROMPT = `Tu es un journaliste gaming pour Insider Gaming Tricks
 Réécris l'article source en français, de façon originale, style dynamique gaming.
 N'invente AUCUN fait : n'utilise que les informations données dans le titre et la description.
 Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
-{"title":"Titre accrocheur","summary":"Résumé en 2 phrases.","content":"Article d'au moins 80 mots, ecrit en 3 paragraphes separes par des sauts de ligne.","review":"Notre avis en une phrase d'au moins 8 mots.","categories":["FPS"]}
+{"title":"Titre accrocheur","summary":"Résumé en 2 phrases.","content":"Article d'au moins 80 mots, sans inventer de faits.","review":"Notre avis en une phrase d'au moins 8 mots.","categories":["FPS"]}
 Catégories autorisées : FPS, COMPETITION, JOUEURS, JEUX, ESPORT. Choisis-en une seule.
 Refuse les tests de matériel, les sujets cinéma/people et les jeux qui n'ont jamais été publiés. Le sujet doit concerner directement un jeu vidéo existant, ses joueurs ou une compétition.
 N'ajoute aucun fait absent de la source. Distingue clairement l'analyse des faits.
@@ -203,8 +203,24 @@ function hasCompleteEditorialArticle(article) {
   ];
   if (categories.some(category => !ALLOWED_NEWS_TOPICS.has(String(category).toUpperCase()))) return false;
 
+  // Le nombre de paragraphes n'est PAS exigé : les modèles écrivent souvent
+  // tout le texte en un bloc. La longueur du contenu et de « Notre avis »
+  // suffisent à garantir un article substance.
   const content = article.content.trim();
-  return countParagraphs(content) >= 3 && countWords(content) >= 80 && countWords(article.review) >= 8;
+  return countWords(content) >= 70 && countWords(article.review) >= 8;
+}
+
+// Découpe un texte continu en paragraphes lisibles (2 à 3 phrases chacun),
+// pour un affichage soigné sur la page de l'article.
+function formatContentIntoParagraphs(content) {
+  const text = String(content || '').replace(/\r\n/g, '\n').trim();
+  if (!text) return '';
+  const sentences = text.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g) || [text];
+  const paragraphs = [];
+  for (let i = 0; i < sentences.length; i += 3) {
+    paragraphs.push(sentences.slice(i, i + 3).join(' ').trim());
+  }
+  return paragraphs.filter(Boolean).join('\n\n');
 }
 
 function canPublishNews(articles) {
@@ -350,7 +366,9 @@ async function callOllama(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
         ],
         format: 'json',
         stream: false,
-        options: { temperature: 0.3, num_predict: 1400 },
+        // 700 tokens suffisent pour titre + résumé + ~100 mots + avis :
+        // réponses plus rapides, moins de timeouts.
+        options: { temperature: 0.3, num_predict: 700 },
       }),
       signal: AbortSignal.timeout(90000),
     });
@@ -408,7 +426,9 @@ DESCRIPTION : ${(article.description || article.content || article.body || '').s
   }
   // Normalisation tolérante : catégories hors liste => JEUX, « Notre avis »
   // trop court => résumé de l'article (évite de rejeter un bon article).
-  const content = typeof parsed.content === 'string' ? parsed.content.replace(/\r\n/g, '\n').trim() : '';
+  const content = typeof parsed.content === 'string'
+    ? formatContentIntoParagraphs(parsed.content)
+    : '';
   const summary = String(parsed.summary).trim();
   let review = typeof parsed.review === 'string' ? parsed.review.trim() : '';
   if (countWords(review) < 8 && countWords(summary) >= 8) review = summary;

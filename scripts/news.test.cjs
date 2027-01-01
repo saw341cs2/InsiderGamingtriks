@@ -139,7 +139,9 @@ test('publie seulement des articles éditoriaux complets, jusqu’à trois', () 
   };
 
   assert.equal(hasCompleteEditorialArticle(article), true);
-  // Les modèles d'IA séparent souvent les paragraphes par un simple \n.
+  // Les modèles écrivent souvent tout le texte en UN seul paragraphe :
+  // la longueur du contenu compte, pas la forme.
+  assert.equal(hasCompleteEditorialArticle({ ...article, content: paragraph }), true);
   assert.equal(hasCompleteEditorialArticle({ ...article, content: article.content.replace(/\n\n/g, '\n') }), true);
   assert.equal(hasCompleteEditorialArticle({ ...article, content: 'Deux phrases seulement.' }), false);
   assert.equal(hasCompleteEditorialArticle({ ...article, review: '' }), false);
@@ -198,12 +200,14 @@ test('réécrit avec le modèle local sans appeler les API payantes', async () =
     });
 
     assert.equal(article.review, generated.review);
-    assert.equal(article.content, generated.content);
+    // Le contenu est auto-formaté en paragraphes lisibles (2-3 phrases chacun).
+    assert.ok(article.content.split('\n\n').length >= 2);
+    assert.ok(article.content.includes('Cette actualité concerne les joueurs'));
     assert.equal(requests.length, 1);
     assert.equal(requests[0].url, 'http://127.0.0.1:11434/api/chat');
     const requestBody = JSON.parse(requests[0].options.body);
     assert.equal(requestBody.model, 'qwen2.5:3b');
-    assert.equal(requestBody.options.num_predict, 1400);
+    assert.equal(requestBody.options.num_predict, 700);
   } finally {
     global.fetch = previousFetch;
     for (const name of envNames) {
