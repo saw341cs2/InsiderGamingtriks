@@ -347,9 +347,9 @@ async function callOllama(prompt, systemPrompt = AI_SYSTEM_PROMPT) {
         ],
         format: 'json',
         stream: false,
-        options: { temperature: 0.4, num_predict: 900 },
+        options: { temperature: 0.3, num_predict: 1400 },
       }),
-      signal: AbortSignal.timeout(60000),
+      signal: AbortSignal.timeout(90000),
     });
   } catch (error) {
     console.warn(`   Erreur reseau Ollama (${error.name || 'inconnue'})`);
