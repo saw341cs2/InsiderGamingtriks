@@ -284,7 +284,7 @@ test('les jeux identifiés utilisent leur propre visuel officiel en dernier reco
   assert.ok(gta.image.startsWith('https://www.rockstargames.com/VI/'));
   assert.ok(cod.image.startsWith('https://www.callofduty.com/'));
   assert.equal(cs2.image, 'https://cdn.akamai.steamstatic.com/apps/csgo/images/csgo_react/social/cs2.jpg');
-  assert.equal(valorant.image, 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL');
+  assert.equal(valorant.image, 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL&w=1200&h=630&fm=webp&fit=crop&crop=center');
   assert.equal(battlefield.image, 'https://drop-assets.ea.com/images/2I7VhVjwdzBgmbpeldmM8t/4f2dcad2d115abd786aa2bb9ff38d89f/battlefield-6-standard-edition-16x9.jpg');
   assert.equal(apex.image, 'https://drop-assets.ea.com/images/3y7UvygiXzw9jlo05Mn3I5/3d6885fa12103d27c410646df999b979/Apex_S31-Season-Page-16x9.jpg?im=AspectCrop=(16,9),xPosition=0.76875,yPosition=0.4444444444444444');
   assert.equal(fortnite.image, 'https://media.example.com/fortnite.jpg');
