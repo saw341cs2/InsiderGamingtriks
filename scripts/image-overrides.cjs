@@ -27,7 +27,15 @@ const OFFICIAL_IMAGES = [
   },
   {
     title: 'valorant',
-    image: 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL',
+    image: 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/cbf4460132cdfeb2a97fad5f9dd25ba0bc058f76-128x128.png?accountingTag=VAL&w=1200&h=630&fm=webp&fit=crop&crop=center',
+  },
+  {
+    title: 'overwatch',
+    image: 'https://blz-contentstack-images.akamaized.net/v3/assets/blt2477dcaf4ebd440c/blt45586c965db08717/6823abc24dee72d806fff5e2/OpenGraph.jpg',
+  },
+  {
+    title: 'marvel rivals',
+    image: 'https://www.marvelrivals.com/pc/gw/20240301101352/data/share.jpg',
   },
   {
     title: 'counter-strike',

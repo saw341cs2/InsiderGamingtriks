@@ -810,6 +810,9 @@ async function fetchFromRSS() {
   // Un flux qui ne répond pas est simplement ignoré.
   // Sources françaises en premier, puis sources internationales (réécrites en français par l'IA).
   const rssUrls = [
+    // Google Actualités en français : grande variété d'articles FPS récents
+    // (Counter-Strike, Valorant, Call of Duty, Battlefield, Overwatch…).
+    'https://news.google.com/rss/search?q=Counter-Strike+OR+Valorant+OR+%22Call+of+Duty%22+OR+Battlefield+OR+Overwatch+OR+%22Rainbow+Six%22&hl=fr&gl=FR&ceid=FR:fr',
     'https://www.jeuxvideo.com/rss/rss.xml',
     'https://www.actugaming.net/feed/',
     'https://www.gameblog.fr/rss',
