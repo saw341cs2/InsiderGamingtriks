@@ -398,6 +398,11 @@ Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
 N'ajoute aucun fait absent de la source. Distingue clairement l'analyse des faits.
 INTERDIT : anglais (sauf noms propres).`;
 
+const EXPAND_SYSTEM_PROMPT = `Tu es un journaliste gaming pour Insider Gaming Tricks, site français.
+Développe un article en français de façon originale et claire, sans inventer de faits.
+Réponds UNIQUEMENT avec un objet JSON valide (sans balises markdown) :
+{"content":"Article développé en au moins 100 mots","review":"Notre avis en une phrase d'au moins 8 mots"}.`;
+
 async function rewriteArticleWithAI(article) {
   const prompt = `Réécris cet article en français :
 TITRE : ${article.title || ''}
@@ -437,9 +442,39 @@ DESCRIPTION : ${(article.description || article.content || article.body || '').s
     .filter(category => ALLOWED_NEWS_TOPICS.has(category));
   const categories = allowedCats.length ? allowedCats : ['JEUX'];
   const candidate = { title: parsed.title, summary, content, review, categories, topic: categories[0] };
+
+  // Si le modèle écrit un texte trop court, on lui demande de l'étendre
+  // une seule fois au lieu de rejeter l'article d'emblée.
+  if (countWords(candidate.content) < 70) {
+    const expandPrompt = `Développe cet article en français en au moins 100 mots, sans inventer de faits :
+TITRE : ${candidate.title}
+RÉSUMÉ : ${candidate.summary}`;
+    const expandRaw = localModel
+      ? await callOllama(expandPrompt, EXPAND_SYSTEM_PROMPT)
+      : ((await callMistral(expandPrompt, EXPAND_SYSTEM_PROMPT)) || (await callGemini(expandPrompt, EXPAND_SYSTEM_PROMPT)));
+    const expandParsed = parseAIJson(expandRaw);
+    if (expandParsed?.content) {
+      const expanded = formatContentIntoParagraphs(expandParsed.content);
+      if (countWords(expanded) > countWords(candidate.content)) {
+        candidate.content = expanded;
+        console.log(`  Texte étendu par l'IA (${countWords(expanded)} mots).`);
+      }
+    }
+    if (expandParsed?.review && countWords(expandParsed.review) >= 8) {
+      candidate.review = String(expandParsed.review).trim();
+    }
+  }
+
+  // Dernier repli : si « Notre avis » reste trop court, on utilise le
+  // début du contenu pour ne pas rejeter un article par ailleurs valide.
+  if (countWords(candidate.review) < 8) {
+    const fallbackReview = candidate.content.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ').trim();
+    if (countWords(fallbackReview) >= 8) candidate.review = fallbackReview;
+  }
+
   const rewrittenText = `${candidate.title} ${candidate.summary} ${candidate.content}`;
   if (!hasCompleteEditorialArticle(candidate)) {
-    console.warn(`   Article IA incomplet (${mode}) : paras=${countParagraphs(content)} mots=${countWords(content)} avis=${countWords(review)} cats=${JSON.stringify(categories)} titre=${String(article.title || '').substring(0, 60)}`);
+    console.warn(`   Article IA incomplet (${mode}) : paras=${countParagraphs(candidate.content)} mots=${countWords(candidate.content)} avis=${countWords(candidate.review)} cats=${JSON.stringify(categories)} titre=${String(article.title || '').substring(0, 60)}`);
     return null;
   }
   if (!isLikelyFrench(rewrittenText)) {
@@ -902,6 +937,12 @@ async function pickArticles(candidates, limit, usedImages, usedUrls, useAI) {
     await sleep(800);
     if (!hasCompleteEditorialArticle(article)) {
       console.log(`   Article complet avec Notre avis indisponible, news ignoree : ${String(candidate.title || '').substring(0, 50)}`);
+      continue;
+    }
+    // Évite de publier deux news avec le même titre réécrit.
+    const normalizeTitle = text => String(text || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (picked.some(p => normalizeTitle(p.title) === normalizeTitle(article.title))) {
+      console.log(`   Titre en double, news ignoree : ${String(article.title || '').substring(0, 50)}`);
       continue;
     }
 
